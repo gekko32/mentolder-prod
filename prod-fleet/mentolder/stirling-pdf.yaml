@@ -35,11 +35,14 @@ spec:
         app: stirling-pdf
     spec:
       automountServiceAccountToken: false
+      # Das Startskript (init-without-ocr.sh) braucht kurz root: Verknüpfungen in
+      # /usr/local/bin, chown der Arbeitsordner. Danach wechselt es per setpriv auf
+      # stirlingpdfuser; Java läuft nicht als root. Als Benutzer 1000 gestartet bricht
+      # es ab (02.12.2026: "ln: ... /usr/local/bin/diagnostics: Permission denied").
+      # Deshalb root-Start, aber nur mit den Rechten, die dafür nötig sind (alle
+      # in der Pod-Security-Stufe "baseline" erlaubt).
       securityContext:
-        runAsUser: 1000
-        runAsGroup: 1000
         fsGroup: 1000
-        runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -95,6 +98,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
           volumeMounts:
             - { name: configs, mountPath: /configs }
             - { name: logs, mountPath: /logs }
