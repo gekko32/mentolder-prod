@@ -68,12 +68,20 @@ spec:
           kubernetes.io/metadata.name: ${WORKSPACE_NAMESPACE}
 ---
 # Externe Verbindungen (Internet) erlauben
+# 02.12.2026 (Gerald): außer für Stirling PDF. Dort werden fremde Dokumente verarbeitet;
+# ohne Internet kann es selbst bei einer Lücke nichts nach außen schicken. NetworkPolicies
+# addieren sich, deshalb geht das nur über eine Ausnahme hier. "NotIn" trifft auch Pods
+# ohne app-Label, für alle anderen Pods ändert sich nichts.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: allow-internet-egress
 spec:
-  podSelector: {}
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: NotIn
+        values: [stirling-pdf]
   policyTypes:
   - Egress
   egress:
