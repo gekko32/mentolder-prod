@@ -12,6 +12,8 @@ resources:
   - ../../prod-mentolder
   - ../../prod/monitoring
   - fuehrungsfunk.yaml
+  # 02.12.2026: Werkzeuge Stufe 1 (SPEZ-WERKZEUGE-MENTOLDER)
+  - stirling-pdf.yaml
 components:
   - ../components/fleet-common
   # D3 (T016529): kein Longhorn mehr — die fruehere llm-models-longhorn-

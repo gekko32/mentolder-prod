@@ -1,0 +1,301 @@
+# prod-fleet/mentolder/stirling-pdf.yaml — PDF-Werkzeugkasten (Gerald, 02.12.2026)
+#
+# Stufe 1 aus technik/hetzner/SPEZ-WERKZEUGE-MENTOLDER.md (K1–K13).
+# https://pdf.mentolder.de — Zusammenfügen, Teilen, Verkleinern, Texterkennung,
+# Umwandeln. Alles läuft hier im Cluster, kein Online-Dienst.
+#
+# Aufbau wie beim Funk (fuehrungsfunk.yaml): Vor der App sitzt
+# oauth2-proxy-pdf mit Pocket ID (Client "pdf", nur Adressen aus
+# oauth2-proxy-pdf-allowed-emails). Stirlings eigene Anmeldung ist aus, damit
+# es keine zweite Passwortabfrage gibt (K1). Ohne Anmeldung offen ist nur die
+# Zustandsabfrage /api/v1/info/status (für die Überwachung, K8).
+#
+# Keine dauerhaften Daten: alle beschreibbaren Ordner sind emptyDir und
+# verschwinden mit dem Pod (K12). Deshalb auch keine Sicherung nötig (K5).
+#
+# Version fest (K9): 3.4.0 vom 19.11.2026. 3.5.0 (22.11.) bewusst noch nicht,
+# weil sie den Office-Umwandler austauscht. Update nur per PR.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stirling-pdf
+  namespace: ${WORKSPACE_NAMESPACE}
+  labels:
+    app: stirling-pdf
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: stirling-pdf
+  template:
+    metadata:
+      labels:
+        app: stirling-pdf
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: stirling-pdf
+          image: docker.io/stirlingtools/stirling-pdf:3.4.0@sha256:972ffc10fbd63a9e7178253a49050c7658e0d4e03b2701005c3e12e210d2e068
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Anmeldung macht der Vorschalter (Pocket ID).
+            - name: SECURITY_ENABLELOGIN
+              value: "false"
+            # Keine Telemetrie, nicht für Suchmaschinen (K10, K12).
+            - name: SYSTEM_ENABLEANALYTICS
+              value: "false"
+            - name: SYSTEM_GOOGLEVISIBILITY
+              value: "false"
+            - name: SYSTEM_DEFAULTLOCALE
+              value: "de-DE"
+            - name: LANGS
+              value: "de_DE"
+            - name: SYSTEM_FILEUPLOADLIMIT
+              value: "100MB"
+            - name: SYSTEM_FRONTENDURL
+              value: "https://pdf.${PROD_DOMAIN}"
+          startupProbe:
+            httpGet:
+              path: /api/v1/info/status
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/v1/info/status
+              port: 8080
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /api/v1/info/status
+              port: 8080
+            periodSeconds: 30
+            failureThreshold: 4
+          # Obergrenzen (K4). Texterkennung und Office-Umwandlung brauchen Speicher.
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: configs, mountPath: /configs }
+            - { name: logs, mountPath: /logs }
+            - { name: custom, mountPath: /customFiles }
+            - { name: pipeline, mountPath: /pipeline }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: configs, emptyDir: {} }
+        - { name: logs, emptyDir: { sizeLimit: 256Mi } }
+        - { name: custom, emptyDir: {} }
+        - { name: pipeline, emptyDir: {} }
+        - { name: tmp, emptyDir: { sizeLimit: 4Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stirling-pdf
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  selector:
+    app: stirling-pdf
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: workspace-ingress-stirling-pdf
+  namespace: ${WORKSPACE_NAMESPACE}
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: "${WORKSPACE_NAMESPACE}-redirect-https@kubernetescrd,${WORKSPACE_NAMESPACE}-hsts-headers@kubernetescrd,${WORKSPACE_NAMESPACE}-security-headers@kubernetescrd"
+spec:
+  tls:
+    - hosts:
+        - pdf.${PROD_DOMAIN}
+      secretName: ${TLS_SECRET_NAME}
+  rules:
+    - host: pdf.${PROD_DOMAIN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: oauth2-proxy-pdf
+                port:
+                  number: 4180
+---
+# Anmelde-Vorschalter. Zugang nur für die Adressen in dieser Liste (K2, K3).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oauth2-proxy-pdf-allowed-emails
+  namespace: ${WORKSPACE_NAMESPACE}
+data:
+  allowed-emails: |
+    quamain@web.de
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oauth2-proxy-pdf
+  namespace: ${WORKSPACE_NAMESPACE}
+  labels:
+    app: oauth2-proxy-pdf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oauth2-proxy-pdf
+  template:
+    metadata:
+      labels:
+        app: oauth2-proxy-pdf
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Wie oauth2-proxy-funk: Cookie-Geheimnis (32 Zeichen) aus workspace-secrets in eine Datei.
+        - name: write-cookie-secret
+          image: busybox:1.38.0@sha256:fd8d9aa63ba2f0982b5304e1ee8d3b90a210bc1ffb5314d980eb6962f1a9715d
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - printf 'cookie_secret = "%s"\n' "$(printf '%s' "$OAUTH2_PROXY_COOKIE_SECRET" | cut -c1-32)" > /run/config/oauth2-extra.cfg
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 65534
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          env:
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: workspace-secrets
+                  key: OAUTH2_PROXY_COOKIE_SECRET
+          volumeMounts:
+            - name: oauth2-config
+              mountPath: /run/config
+      containers:
+        - name: oauth2-proxy
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--config=/run/config/oauth2-extra.cfg"
+            - "--provider=oidc"
+            - "--client-id=pdf"
+            - "--client-secret=$(POCKET_ID_PDF_SECRET)"
+            - "--redirect-url=https://pdf.${PROD_DOMAIN}/oauth2/callback"
+            - "--oidc-issuer-url=https://auth.${PROD_DOMAIN}"
+            - "--skip-oidc-discovery=true"
+            - "--login-url=https://auth.${PROD_DOMAIN}/authorize"
+            - "--redeem-url=https://auth.${PROD_DOMAIN}/api/oidc/token"
+            - "--oidc-jwks-url=https://auth.${PROD_DOMAIN}/.well-known/jwks.json"
+            - "--profile-url=https://auth.${PROD_DOMAIN}/api/oidc/userinfo"
+            - "--upstream=http://stirling-pdf:8080"
+            - "--http-address=0.0.0.0:4180"
+            - "--cookie-secure=true"
+            - "--cookie-name=_oauth2_proxy_pdf"
+            # Nur die Liste, keine Domain-Freigabe (sonst käme jeder Pocket-ID-Nutzer hinein).
+            - "--authenticated-emails-file=/etc/oauth2/allowed-emails"
+            - "--skip-provider-button=true"
+            - "--code-challenge-method=S256"
+            - "--oidc-extra-audience=pdf"
+            - "--scope=openid email profile"
+            # Große PDFs: Hochladen darf dauern.
+            - "--upstream-timeout=300s"
+            # Ohne Anmeldung nur die Zustandsabfrage (Überwachung, K8).
+            - "--skip-auth-route=GET=^/api/v1/info/status$"
+          env:
+            - name: POCKET_ID_PDF_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: workspace-secrets
+                  key: POCKET_ID_PDF_SECRET
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65534
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          ports:
+            - containerPort: 4180
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 4180
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 4180
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              memory: 64Mi
+              cpu: 50m
+            limits:
+              memory: 128Mi
+              cpu: 200m
+          volumeMounts:
+            - name: oauth2-config
+              mountPath: /run/config
+              readOnly: true
+            - name: allowed-emails
+              mountPath: /etc/oauth2
+              readOnly: true
+      volumes:
+        - name: oauth2-config
+          emptyDir: {}
+        - name: allowed-emails
+          configMap:
+            name: oauth2-proxy-pdf-allowed-emails
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oauth2-proxy-pdf
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  selector:
+    app: oauth2-proxy-pdf
+  ports:
+    - name: http
+      port: 4180
+      targetPort: 4180

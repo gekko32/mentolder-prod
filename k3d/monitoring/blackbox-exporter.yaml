@@ -90,6 +90,7 @@ spec:
         - https://office.mentolder.de/hosting/discovery
         - https://brett.mentolder.de/
         - https://funk.mentolder.de/
+        - https://pdf.mentolder.de/api/v1/info/status
         - https://vault.mentolder.de/alive
         - https://signaling.mentolder.de/api/v1/welcome
         - https://grafana.mentolder.de/api/health
