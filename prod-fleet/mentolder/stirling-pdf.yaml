@@ -90,7 +90,8 @@ spec:
           resources:
             requests:
               cpu: 250m
-              memory: 768Mi
+              # Leerlauf ca. 815 MiB (Prüfung 02.12.2026), daher 1 GiB reserviert.
+              memory: 1Gi
             limits:
               cpu: "2"
               memory: 2Gi
