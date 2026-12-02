@@ -19,6 +19,17 @@ spec:
           annotations:
             summary: "Pod {{ $labels.pod }} in CrashLoopBackOff ({{ $labels.namespace }})"
             description: "Container {{ $labels.container }} crasht wiederholt seit 5 Minuten."
+        # 02.12.2026 (Werkzeuge, Prüfbefund K8): Die Erreichbarkeitsprüfung
+        # brand-public-health maß bisher nur, ohne dass jemand benachrichtigt wurde.
+        - alert: AdresseNichtErreichbar
+          expr: |
+            probe_success{job="brand-public-health"} == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Nicht erreichbar: {{ $labels.instance }}"
+            description: "Die Adresse antwortet seit 10 Minuten nicht wie erwartet (blackbox-exporter)."
         - alert: HighCPUUsage
           expr: |
             (

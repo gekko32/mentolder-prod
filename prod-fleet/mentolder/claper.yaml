@@ -1,0 +1,188 @@
+# prod-fleet/mentolder/claper.yaml — Live-Umfragen (Mentimeter-Ersatz), Gerald 02.12.2026
+#
+# Stufe 2 aus technik/hetzner/SPEZ-WERKZEUGE-MENTOLDER.md (K1–K10, K28–K31).
+# https://abstimmen.mentolder.de — Gerald legt Veranstaltungen an, das Publikum
+# stimmt ohne Konto per QR-Code ab.
+#
+# Anmeldung: Claper spricht selbst mit Pocket ID (Client "claper"). Der Client ist
+# in Pocket ID auf die Gruppe "werkzeuge" beschränkt (isGroupRestricted, nur
+# Gerald), denn Claper legt jedem durchgelassenen Pocket-ID-Konto ein Konto an.
+# Passwort-Anmeldung und Selbstregistrierung sind aus. Eingerichtet mit
+# technik/hetzner/claper-einrichten.ps1.
+#
+# Daten: Datenbank "claper" auf shared-db (in db-backup), hochgeladene Folien
+# auf claper-uploads (ohne Sicherung, es sind Kopien; Entscheidung 02.12.2026).
+#
+# Version fest (K9): 3.3.0 vom 09.11.2026.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: claper-uploads
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: claper
+  namespace: ${WORKSPACE_NAMESPACE}
+  labels:
+    app: claper
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: claper
+  template:
+    metadata:
+      labels:
+        app: claper
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # Ubuntu-Basis: Benutzer "ubuntu" = 1000. Die Release-Dateien sind für alle lesbar.
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: claper
+          image: ghcr.io/claperco/claper:3.3.0@sha256:cbf4cecc407754a43c6473eeabd9042a0115f9fc5f2acf3b1b0a873040ec2421
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 4000
+          env:
+            - name: CLAPER_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: workspace-secrets
+                  key: CLAPER_DB_PASSWORD
+            - name: DATABASE_URL
+              value: "ecto://claper:$(CLAPER_DB_PASSWORD)@shared-db:5432/claper"
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: workspace-secrets
+                  key: CLAPER_SECRET_KEY_BASE
+            - name: BASE_URL
+              value: "https://abstimmen.${PROD_DOMAIN}"
+            - name: SECURE_COOKIE
+              value: "true"
+            - name: REMOTE_IP_PROXIES
+              value: "10.42.0.0/16"
+            # Nur Pocket ID, keine eigenen Konten (K2, K3).
+            - name: ENABLE_ACCOUNT_CREATION
+              value: "false"
+            - name: DISABLE_PASSWORD_LOGIN
+              value: "true"
+            - name: OIDC_ISSUER
+              value: "https://auth.${PROD_DOMAIN}"
+            - name: OIDC_CLIENT_ID
+              value: "claper"
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: workspace-secrets
+                  key: POCKET_ID_CLAPER_SECRET
+            - name: OIDC_PROVIDER_NAME
+              value: "mentolder"
+            - name: OIDC_SCOPES
+              value: "openid email profile"
+            - name: OIDC_AUTO_REDIRECT_LOGIN
+              value: "true"
+            - name: LANGUAGES
+              value: "de,en"
+            # Keine Mails (es gibt keine Registrierung und kein Passwort).
+            - name: MAIL_TRANSPORT
+              value: "local"
+            - name: MAX_FILE_SIZE_MB
+              value: "30"
+            - name: PRESENTATION_STORAGE
+              value: "local"
+            # Elixir-Release und LibreOffice brauchen beschreibbare Ordner.
+            - name: RELEASE_TMP
+              value: "/tmp"
+            - name: HOME
+              value: "/tmp"
+          startupProbe:
+            httpGet:
+              path: /
+              port: 4000
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 4000
+            periodSeconds: 15
+          livenessProbe:
+            tcpSocket:
+              port: 4000
+            periodSeconds: 30
+            failureThreshold: 4
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: uploads, mountPath: /app/uploads }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: claper-uploads
+        - { name: tmp, emptyDir: { sizeLimit: 2Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: claper
+  namespace: ${WORKSPACE_NAMESPACE}
+spec:
+  selector:
+    app: claper
+  ports:
+    - name: http
+      port: 4000
+      targetPort: 4000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: workspace-ingress-claper
+  namespace: ${WORKSPACE_NAMESPACE}
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: "${WORKSPACE_NAMESPACE}-redirect-https@kubernetescrd,${WORKSPACE_NAMESPACE}-hsts-headers@kubernetescrd,${WORKSPACE_NAMESPACE}-security-headers@kubernetescrd"
+spec:
+  tls:
+    - hosts:
+        - abstimmen.${PROD_DOMAIN}
+      secretName: ${TLS_SECRET_NAME}
+  rules:
+    - host: abstimmen.${PROD_DOMAIN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: claper
+                port:
+                  number: 4000

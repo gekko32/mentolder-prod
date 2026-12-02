@@ -79,6 +79,12 @@ spec:
                     secretKeyRef:
                       name: workspace-secrets
                       key: POCKET_ID_DB_PASSWORD
+                # claper: Live-Umfragen (Werkzeuge Stufe 2, 02.12.2026)
+                - name: CLAPER_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: workspace-secrets
+                      key: CLAPER_DB_PASSWORD
                 - name: BACKUP_PASSPHRASE
                   valueFrom:
                     secretKeyRef:
@@ -128,12 +134,13 @@ spec:
                   # Dump all databases (all on shared-db instance).
                   # website_massage und pocket_id_korczewski gehoeren zu korczewski und
                   # wurden beim Neuaufbau 2026-10-21 nicht uebernommen.
-                  for db in nextcloud vaultwarden website pocket_id; do
+                  for db in nextcloud vaultwarden website pocket_id claper; do
                     case "$${db}" in
                       nextcloud)   PASS="$${NEXTCLOUD_DB_PASSWORD}" ;;
                       vaultwarden) PASS="$${VAULTWARDEN_DB_PASSWORD}" ;;
                       website)     PASS="$${WEBSITE_DB_PASSWORD}" ;;
                       pocket_id)   PASS="$${POCKET_ID_DB_PASSWORD}" ;;
+                      claper)      PASS="$${CLAPER_DB_PASSWORD}" ;;
                     esac
                     if [ -z "$${PASS:-}" ]; then
                       echo "FATAL: password for $${db} is empty." >&2
