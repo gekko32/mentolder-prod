@@ -100,6 +100,12 @@ spec:
               value: "openid email profile"
             - name: OIDC_AUTO_REDIRECT_LOGIN
               value: "true"
+            # "E-Mail bestätigt" von Pocket ID übernehmen. Sonst will Claper beim ersten
+            # Login eine Bestätigungsmail schicken, die es nicht senden kann (hing am
+            # 02.12.2026 auf /users/oidc/confirm). Pocket ID ist unser eigener Dienst,
+            # der Client ist auf die Gruppe werkzeuge beschränkt.
+            - name: OIDC_TRUST_EMAIL_VERIFIED
+              value: "true"
             - name: LANGUAGES
               value: "de,en"
             # Keine Mails (es gibt keine Registrierung und kein Passwort).
