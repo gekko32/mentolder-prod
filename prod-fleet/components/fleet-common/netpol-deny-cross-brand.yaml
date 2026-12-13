@@ -1,11 +1,10 @@
 # Cross-brand DB isolation for the fleet cluster (Phase 2a) — verified by SA-22.
 #
-# Both brands share one physical cluster, so a pod in workspace-korczewski could
-# otherwise reach shared-db in workspace (and vice-versa), breaking DSGVO logical
+# If several brands share one physical cluster, a pod in another brand namespace
+# could otherwise reach shared-db in workspace, breaking DSGVO logical
 # isolation. Enforcement is on the TARGET's ingress, NOT the source's egress,
-# because NetworkPolicy is additive (allow-only): the leftover
-# prod-korczewski/allow-egress-to-workspace policy — inert on the standalone
-# korczewski cluster but live on fleet — cannot override a target ingress deny.
+# because NetworkPolicy is additive (allow-only): a source-side
+# egress allow cannot override a target ingress deny.
 #
 # Selecting shared-db with this ingress policy puts it in default-deny-ingress
 # mode, so any source NOT listed here (notably the other brand's namespace) is
@@ -34,7 +33,7 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: ${WORKSPACE_NAMESPACE}
-        # this brand's own website namespace (website / website-korczewski)
+        # this brand's own website namespace (website)
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: ${WEBSITE_NAMESPACE}

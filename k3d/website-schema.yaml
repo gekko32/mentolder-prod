@@ -4,8 +4,7 @@
 # ensure-meetings-schema.sh → called from postStart on every startup (existing DB)
 # Both scripts are idempotent (IF NOT EXISTS / ADD COLUMN IF NOT EXISTS throughout).
 # T901440: das psql-Ziel beider Meetings-Skripte ist ueber WEBSITE_SCHEMA_DB mit
-# Laufzeitdefault 'website' parametriert (fuer den Massage-Bootstrap auf
-# website_massage gesetzt; normaler postStart bleibt bei website).
+# Laufzeitdefault 'website' parametriert.
 # ─────────────────────────────────────────────────────────────────────────────
 apiVersion: v1
 kind: ConfigMap
@@ -744,8 +743,7 @@ data:
       -- ── Prompt Library (F2 — reusable canned replies) ─────────────────
       -- Brand-scoped reusable prompts inserted into the messaging compose box.
       -- Additive, idempotent. NO FK to public.brands on purpose: avoids the
-      -- known korczewski bootstrap gap where a fresh deploy has not yet seeded
-      -- the brands table. The DB layer (prompt-library-db.ts) also self-heals
+      -- bootstrap gap where a fresh deploy has not yet seeded the brands table. The DB layer (prompt-library-db.ts) also self-heals
       -- this schema on the query path (T000406 lesson).
       CREATE TABLE IF NOT EXISTS prompt_library (
           id           SERIAL PRIMARY KEY,
@@ -1622,7 +1620,7 @@ data:
 
       -- ── Prompt Library (F2 — reusable canned replies) ─────────────────
       -- Mirrors the additive table from the init script so existing DBs gain it
-      -- on every boot. Idempotent, no FK to public.brands (korczewski bootstrap
+      -- on every boot. Idempotent, no FK to public.brands (bootstrap
       -- gap). See prompt-library-db.ts (also self-heals on the query path).
       CREATE TABLE IF NOT EXISTS prompt_library (
           id           SERIAL PRIMARY KEY,
@@ -1832,7 +1830,7 @@ data:
         status     TEXT NOT NULL DEFAULT 'active'
                      CHECK (status IN ('active','inactive','deprecated')),
         cluster    TEXT NOT NULL DEFAULT 'both'
-                     CHECK (cluster IN ('mentolder','korczewski','both')),
+                     CHECK (cluster IN ('mentolder','both')),
         url        TEXT,
         hostname   TEXT,
         notes      TEXT,

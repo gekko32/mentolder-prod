@@ -7,10 +7,6 @@
 #   ${COLLABORA_HOST}              — primary brand hostname (e.g. office.mentolder.de)
 #   ${COLLABORA_TLS_SECRET}        — TLS secret name for primary brand
 #   ${COLLABORA_INGRESS_MIDDLEWARES} — Traefik middleware chain for primary brand
-#
-# For dual-brand fleet deploys the second brand gets its own Ingress in
-# ingress-korczewski.yaml (separate resource so each brand can reference
-# its own TLS secret and its own namespace-prefixed middleware chain).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

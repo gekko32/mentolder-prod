@@ -1,4 +1,4 @@
-# promtail DaemonSet — collects container logs across all fleet nodes (both brands).
+# promtail DaemonSet — collects container logs across all cluster nodes.
 # Ships logs to the single Loki instance in the monitoring namespace.
 
 config:
@@ -6,11 +6,6 @@ config:
     - url: http://loki.monitoring.svc:3100/loki/api/v1/push
   snippets:
     extraRelabelConfigs:
-      - source_labels:
-          - namespace
-        regex: ".*-korczewski"
-        target_label: brand
-        replacement: "korczewski"
       - source_labels:
           - namespace
         regex: "workspace"

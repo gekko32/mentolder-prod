@@ -43,7 +43,7 @@ spec:
                   # Befund "Job scheitert dauerhaft, Log ist leer". [T900035]
                   #
                   # 1. Der Ziel-Host war fest auf "website.website-staging"
-                  #    verdrahtet. In PROD (workspace) und in korczewski rief der
+                  #    verdrahtet. In PROD (workspace) rief der
                   #    Job damit die STAGING-Website auf und endete in
                   #    BackoffLimitExceeded. Der Namespace kommt jetzt beim Render
                   #    aus der Env-Registry, wie bei jedem anderen CronJob.

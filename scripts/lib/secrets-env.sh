@@ -4,7 +4,7 @@
 #
 # An env file may declare `secrets_env: <name>`; the environment then reads
 # environments/.secrets/<name>.yaml and applies sealed-secrets/<name>.yaml.
-# environments/mentolder.yaml and korczewski.yaml point at fleet-<brand>: their
+# environments/mentolder.yaml points at fleet-mentolder: their
 # former own secret files were sealed with the fleet cert but had drifted, so a
 # break-glass deploy with ENV=mentolder overwrote live secrets with stale values.
 #

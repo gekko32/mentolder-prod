@@ -164,7 +164,7 @@ spec:
       # nodeSelector. Colocating spreed-signaling on the same node means the
       # WebSocket connection to ws://janus.coturn:8188 resolves to a hostPort
       # on the local node and traffic stays on the loopback path, bypassing:
-      #   - kube-proxy DNAT to the node's public IP (37.27.251.38 on korczewski),
+      #   - kube-proxy DNAT to the node's public IP (seen on a former node),
       #     which the allow-signaling-coturn-egress NetworkPolicy does not cover
       #   - the Hetzner per-host firewall, which blocks 8188 cross-node
       # Using podAffinity (not a hard nodeSelector on ${TURN_NODE}) means this

@@ -5,9 +5,7 @@
 # (/api/meeting/save-transcript), die es in der DB und als
 # Markdown-Datei in Nextcloud speichert.
 #
-# Lives under prod-mentolder/ alongside whisper.yaml: the whisper
-# backend only runs on korczewski, so the bot only makes sense
-# there. PROD_DOMAIN is substituted by envsubst at deploy time.
+# Lives under prod-mentolder/ alongside whisper.yaml. PROD_DOMAIN is substituted by envsubst at deploy time.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

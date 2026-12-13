@@ -130,7 +130,7 @@ spec:
     - protocol: TCP
       port: 443
 ---
-# LLM-Gateway-Hosts auf dem wg-mesh erreichen (192.168.100.x mentolder; 10.13.14.x korczewski am 18.11.2026 entfernt, A20)
+# LLM-Gateway-Hosts auf dem wg-mesh erreichen (192.168.100.x)
 # allow-internet-egress blockiert RFC1918 — diese Policy öffnet gezielt die wg-mesh-Subnets.
 # [T016450] FreeToken-Port 1919, Kubernetes-API, DNS und Pod-Netzwerk hinzugefügt.
 apiVersion: networking.k8s.io/v1
@@ -270,8 +270,7 @@ spec:
       protocol: TCP
 ---
 # workspace-Pods → Traefik (kube-system) für interne HTTPS-Calls (z.B. Talk HPB Backend-API)
-# Nextcloud Talk ruft signaling.korczewski.de intern über Traefik auf; CoreDNS löst
-# den Hostnamen auf die Traefik-ClusterIP auf, daher muss Egress auf Port 8443/8000 erlaubt sein.
+# Nextcloud Talk ruft den Signaling-Host intern über Traefik auf, daher muss Egress auf Port 8443/8000 erlaubt sein.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -393,8 +392,6 @@ spec:
       protocol: TCP
 ---
 # shared-db: allow ingress from website namespace (website app DB access)
-# Freigaben fuer website-korczewski/workspace-korczewski am 18.11.2026 entfernt (A20,
-# Namensraeume existieren nicht mehr).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

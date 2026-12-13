@@ -15,7 +15,7 @@ cd "$SCRIPT_DIR"
 # ALLOW_DEPLOY_SH=1 — danach manuell verifizieren (kein Render-Guard aktiv).
 if [ "${ALLOW_DEPLOY_SH:-0}" != "1" ]; then
   echo "ERROR: k3d/deploy.sh ist abgeschaltet — Manifeste nur via Task deployen:" >&2
-  echo "  task workspace:deploy ENV=dev|mentolder|korczewski   (Stack)" >&2
+  echo "  task workspace:deploy ENV=dev|mentolder   (Stack)" >&2
   echo "  task website:deploy ENV=...                           (Website)" >&2
   echo "  task devmesh:deploy                                    (devmesh)" >&2
   echo "Break-Glass: ALLOW_DEPLOY_SH=1 k3d/deploy.sh (unbedingt danach verifizieren)." >&2

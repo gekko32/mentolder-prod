@@ -35,7 +35,7 @@ SEAL_OUTPUT_ROOT="${SEAL_OUTPUT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../..
 #   src<TAB>ns<TAB>sec<TAB>dest<TAB>required<TAB>owner_brand_csv<TAB>type
 #   <TAB>output_file<TAB>registry<TAB>username_key
 # owner_brand_csv is a comma-separated list (e.g. "mentolder" or
-# "mentolder,korczewski"); empty when the schema field is absent
+# "mentolder,andere"); empty when the schema field is absent
 # (backwards-compat default = no owner_ownership filter). Absent optional
 # fields are emitted as "-" and decoded back to "" by the reader — TAB is IFS
 # whitespace, so bash `read` would otherwise collapse consecutive empty fields
@@ -283,7 +283,7 @@ seal_extra_namespace_secrets() {
     # Owner-brand filter (T001404): if this entry declares an
     # `owner_brand` list and the current ENV_NAME is not in it, skip
     # sealing the document. This prevents a brand-deploy (e.g.
-    # korczewski) from overwriting shared-NS SealedSecret documents
+    # a second brand) from overwriting shared-NS SealedSecret documents
     # (rustdesk, coturn) that belong to the other brand (mentolder).
     # When the field is absent (legacy schema), all envs may seal —
     # backwards-compat behaviour is preserved.

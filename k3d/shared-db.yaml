@@ -53,8 +53,8 @@ data:
       -c "ALTER USER pocket_id WITH PASSWORD '$${POCKET_ID_DB_PASSWORD}';"
 
     # 15.11.2026: mcp_readonly entfernt (kein Verwender, hatte pg_read_all_data).
-    # 15.11.2026: videovault, website_massage, pocket_id_korczewski entfernt (leer, ohne Dienst;
-    # Massage/korczewski beim Neuaufbau 2026-10-21 nicht übernommen, Videovault nur noch Dev).
+    # 15.11.2026: videovault und zwei Altmarken-Datenbanken entfernt (leer, ohne Dienst;
+    # Videovault nur noch Dev).
 
     # Create databases if not exists
     for db_user in nextcloud vaultwarden website pocket_id; do
@@ -218,7 +218,7 @@ spec:
                     # Self-heal: ensure every service role + database exists on each start.
                     # The one-shot /docker-entrypoint-initdb.d/01-init-databases.sh runs only
                     # on first PGDATA init and has left databases uncreated on fresh clusters
-                    # (roles created, DBs missing — e.g. korczewski on fleet, 2026-05-30).
+                    # (roles created, DBs missing — seen on fleet, 2026-05-30).
                     # Running it idempotently here lets a partial/failed initdb self-heal on
                     # the next pod restart, so vaultwarden/docuseal/website DBs are
                     # always present regardless of initdb outcome.

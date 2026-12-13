@@ -13,7 +13,7 @@ resources:
 # them (the cross-brand SharedResource conflict that reverted the 2026-05 merge).
 #
 # The delete list below is the EMPIRICALLY-VERIFIED set of cluster-scoped objects
-# that (a) both prod-mentolder and prod-korczewski actually emit AND (b) the
+# that (a) the brand overlays actually emit AND (b) the
 # platform layer owns. Confirmed via `kustomize build prod-<brand>`:
 #   ClusterIssuer/letsencrypt-prod, IngressClass/traefik,
 #   ClusterRole+Binding/tls-sync, ClusterRole+Binding/claude-code-agent.

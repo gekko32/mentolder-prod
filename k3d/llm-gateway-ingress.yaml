@@ -6,8 +6,8 @@
 # (WG_INTERNAL_CIDR, default 192.168.100.0/24). Der Website-Suche bedienen die
 # Pods in-cluster direkt über die ClusterIPs — sie brauchen diese Routes nicht.
 #
-# Prod-Hosts: prod-fleet/mentolder|korczewski bge-internal-endpoints.yaml
-# (bge-embed.<brand>.de / bge-rerank.<brand>.de).
+# Prod-Hosts: prod-fleet/mentolder bge-internal-endpoints.yaml
+# (bge-embed.mentolder.de / bge-rerank.mentolder.de).
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:

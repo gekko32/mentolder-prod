@@ -18,7 +18,7 @@ fi
 if [[ "${CI:-}" != "true" && -z "$_env" ]]; then
   _ctx="$("$KUBECTL" config current-context 2>/dev/null || echo "")"
   if [[ -n "$_ctx" && "$_ctx" != *k3d* ]]; then
-    if [[ "$_ctx" == "fleet" || "$_ctx" == *mentolder* || "$_ctx" == *korczewski* ]]; then
+    if [[ "$_ctx" == "fleet" || "$_ctx" == *mentolder* ]]; then
       echo "✗ ci-dummy-secrets: active kube-context '$_ctx' looks like prod — refusing." >&2
       exit 1
     fi
