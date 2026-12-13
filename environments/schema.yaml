@@ -173,14 +173,12 @@ env_vars:
 
   # PRIMARY_FRONTEND (T001490 Task 9) — selects the apex ${WEBSITE_HOST} backend.
   # `astro` → k3d/website.yaml (the Astro/SSR service named `website`)
-  # `react` → k3d/mentolder-web.yaml (the Vite/React SPA service named `mentolder-web`)
-  # Both deployments stay live; only the apex Host() route changes backend.
-  # Per-service hosts (react.<brand>, admin.<brand>, …) are unaffected.
+  # `react` (mentolder-web) wurde am 13.12.2026 entfernt (A37), daher nur noch astro.
   - name: PRIMARY_FRONTEND
     required: true
     default_dev: "astro"
-    validate: "^(astro|react)$"
-    description: "Apex Host() backend selector for ${WEBSITE_HOST}. `astro` → website (SSR), `react` → mentolder-web (SPA)."
+    validate: "^astro$"
+    description: "Apex Host() backend selector for ${WEBSITE_HOST}. `astro` → website (SSR)."
 
   - name: WEBSITE_NODE_AFFINITY
     required: false
@@ -416,9 +414,8 @@ env_vars:
     required: true
     default_dev: "http://web.localhost"
 
-  # CORS allowlist origin for the React SPA (react.<brand>) calling the Astro
-  # website cross-origin (same-site). Optional: only the mentolder brand ships
-  # a React app today; other brands leave it empty → CORS stays fail-closed.
+  # CORS allowlist origin for a React SPA calling the Astro website
+  # cross-origin. Optional; leer → CORS bleibt zu (Standard seit A37).
   - name: REACT_APP_ORIGIN
     required: false
     default_dev: "http://react.localhost"
