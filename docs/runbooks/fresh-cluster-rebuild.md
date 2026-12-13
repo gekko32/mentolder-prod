@@ -100,7 +100,7 @@ Erwartung: WSL ≥ 2.4 (Stand Aufnahme: 3.0.3). Existiert `gekko-ops` bereits:
 
 ### 0.2 `.wslconfig` abgleichen, nicht überschreiben
 
-`C:\Users\PatrickKorczewski\.wslconfig` gilt für **alle** Distros. Die Datei
+`C:\Users\<Benutzer>\.wslconfig` gilt für **alle** Distros. Die Datei
 existiert bereits mit `networkingMode = Mirrored`, `dnsTunneling = true` und
 `autoProxy = true`. Das reicht. Nichts ändern. Nur falls die Datei fehlt,
 diese Minimalfassung anlegen:
@@ -135,7 +135,7 @@ Anmeldung im Tailnet `gekko32@github` über GitHub im Browser:
 Der Befehl gibt eine URL `https://login.tailscale.com/a/…` aus und öffnet sie
 meist selbst. Dann `GATE`: Der Operator meldet sich im Browser mit
 **Sign in with GitHub** als `gekko32` an und bestätigt das Gerät. Ist der
-Rechner schon in einem anderen Tailnet (z. B. dem von Patrick), vorher
+Rechner schon in einem anderen Tailnet (z. B. dem des Altbetreibers), vorher
 `tailscale switch --list` prüfen. Mit `tailscale login` kommt ein zusätzliches
 Konto dazu, das bestehende bleibt unter `tailscale switch` erhalten.
 
@@ -188,8 +188,8 @@ NTFS-Dateien unter `/mnt/c` haben Modus `0744`, ssh verweigert sie
 
 ```bash
 install -d -m700 ~/.ssh
-install -m600 /mnt/c/Users/PatrickKorczewski/.ssh/gekko_ed25519 ~/.ssh/gekko_ed25519
-install -m644 /mnt/c/Users/PatrickKorczewski/.ssh/gekko_ed25519.pub ~/.ssh/gekko_ed25519.pub
+install -m600 /mnt/c/Users/<Benutzer>/.ssh/gekko_ed25519 ~/.ssh/gekko_ed25519
+install -m644 /mnt/c/Users/<Benutzer>/.ssh/gekko_ed25519.pub ~/.ssh/gekko_ed25519.pub
 ssh-keygen -y -f ~/.ssh/gekko_ed25519 | cut -d' ' -f2 | diff - <(cut -d' ' -f2 ~/.ssh/gekko_ed25519.pub) && echo key-pair-ok
 ```
 
@@ -253,7 +253,7 @@ Host nuc/gekko
 `ControlPath` nutzt `%C` (Hash), weil `%h`/`%n` den `/` im Alias in einen
 Verzeichnispfad verwandeln würde.
 
-Windows-Seite (`C:\Users\PatrickKorczewski\.ssh\config`): die drei
+Windows-Seite (`C:\Users\<Benutzer>\.ssh\config`): die drei
 `gekko-hetzner-*/gekko`-Einträge existieren bereits mit identischen Werten.
 Nur `nuc/gekko` ergänzen. Vorher Sicherung anlegen
 (`config.bak-<datum>`), Datei nicht neu generieren.
@@ -345,7 +345,7 @@ der Handover-Datei gesetzte `HCLOUD_TOKEN` in der Umgebung, ohne Handover-Datei
 
 ### 1.1 Kubeconfig des Altclusters
 
-Die Altknoten hängen in Patricks Tailnet, der Ausführungsrechner in
+Die Altknoten hängen im Tailnet des Altbetreibers, der Ausführungsrechner in
 `gekko32@github`. Die API (6443) ist öffentlich gesperrt. Deshalb über einen
 SSH-Tunnel zugreifen (`127.0.0.1` steht im API-Zertifikat):
 
@@ -383,9 +383,9 @@ for h in 2 3 4; do ssh gekko-hetzner-$h/gekko 'echo "$(hostname): $(df -h / | aw
 
 `GATE`: dem Operator vorlegen und bestätigen lassen:
 
-- Namespaces `workspace-korczewski`, `workspace-staging`, `website-korczewski`
-  und `website-staging` (am 2026-10-20 erst 8 h alt) gehören laut ADR-014 nicht
-  auf fleet. Sie werden **nicht** übernommen. Mit Patrick klären, ob dort Daten
+- Die Altmarken-Namespaces (`workspace-<altmarke>`, `website-<altmarke>`) sowie
+  `workspace-staging` und `website-staging` (am 2026-10-20 erst 8 h alt) gehören laut ADR-014 nicht
+  auf fleet. Sie werden **nicht** übernommen. Mit dem Altbetreiber klären, ob dort Daten
   liegen.
 - `flux-office` (Collabora) stand am 2026-10-20 auf „Reconciliation in progress“.
   Den Zustand vor dem Umbau festhalten.
@@ -793,7 +793,7 @@ Funde der Generalprobe, in den Skripten bzw. PR #20 bereits behoben:
 | Restore-Probe: Größen liegen 6–38 % unter Live (Bloat) | ±10 %-Kriterium schlägt fehl | Vergleich der Zeilenzahl je Tabelle (`probe.sh`) |
 | Cutover: `fleet-old-tunnel` nutzte trotz `ControlMaster=no` den geteilten SSH-Master (`ControlPath` aus `~/.ssh/config`) | Tunnel fällt alle 5 min mit dem Master, 4.2 scheiterte im ersten Versuch | `-o ControlPath=none` im Dienst |
 | Cutover: die Website (Namespace `website`) schreibt in `shared-db`, 4.2 und 6.3 frieren nur `workspace` ein | Buchungen nach dem Dump gehen verloren; `DROP DATABASE nextcloud` scheitert in 6.4, Restore landet auf der selbst installierten Nextcloud | 4.2: `kubectl -n website scale deploy website --replicas=0`; `restore-window` skaliert `website` mit herunter |
-| Cutover: `db-backup` sichert `website_massage`/`pocket_id_korczewski`, aber nicht `pocket_id` | nächtliches Backup bricht ab, Login-DB nie gesichert | PR #23 |
+| Cutover: `db-backup` sichert zwei Altmarken-Datenbanken, aber nicht `pocket_id` | nächtliches Backup bricht ab, Login-DB nie gesichert | PR #23 |
 | Auf `gekko-hetzner-2` läuft ein k3d-Dev-Cluster (`mentolder-dev`, seit 2026-05-13), auf `-3` ein GitHub-Runner für `Paddione/Bachelorprojekt`, auf allen drei `wg-gpu` zu 2.241.169.56 | gehen beim Rebuild verloren | Entscheidung vor Phase 5 |
 
 ## Phase 4: Wartungsfenster, Sicherung, Restore-Probe
@@ -921,9 +921,9 @@ Operator muss mit „Phase 5 starten“ bestätigen.
 
 ### 5.1 Tailnet vorbereiten
 
-Die Knoten hängen heute im Tailnet von Patrick (`p.korczewski@`). Nach dem
+Die Knoten hängen heute im Tailnet des Altbetreibers. Nach dem
 Neuaufbau treten sie dem Tailnet `gekko32@github` bei. Dort liegen auch der NUC
-und Gekkos Windows-Rechner. Patrick braucht danach eine Freigabe
+und Gekkos Windows-Rechner. Der Altbetreiber braucht danach eine Freigabe
 (Device-Sharing) oder ein eigenes Konto in diesem Tailnet.
 
 Stand 2026-10-20 im Tailnet `gekko32@github`:
@@ -955,7 +955,7 @@ case "$TS_AUTHKEY" in tskey-auth-*) echo "neuer Auth-Key gesetzt";; *) echo "FEH
 sed -i "s|^export TS_AUTHKEY=.*|$(printf 'export TS_AUTHKEY=%q' "$TS_AUTHKEY")|" "$PLAIN/inputs.secret.env"
 ```
 
-Die alten Einträge `gekko-hetzner-2/3/4` in Patricks Tailnet entfernt Patrick
+Die alten Einträge `gekko-hetzner-2/3/4` im Tailnet des Altbetreibers entfernt dieser
 nach dem Rebuild.
 
 ### 5.2 OS frisch
@@ -1124,11 +1124,11 @@ schreiben lassen oder einen nächtlichen Pull vom NUC aus einrichten.
 
 Namespaces anlegen und alle Secrets aus Phase 2 einspielen, **bevor** Flux die
 Workloads und Certificates anlegt. Vorher die Passwörter `KC_USER1`/`KC_USER2`
-tauschen (Block am Ende von [6.8](#68-restbezüge-zu-patrick-lösen)):
+tauschen (Block am Ende von [6.8](#68-restbezüge-zum-altbetreiber-lösen)):
 
 Die GHCR-Pull-Secrets im Handover (`ghcr-pull-secret` in `workspace`, `website`,
-`workspace-office`, `ghcr-auth` in `flux-system`) laufen auf **Patricks**
-GitHub-Token. Vorher durch einen Token von `gekko32` ersetzen (klassischer PAT,
+`workspace-office`, `ghcr-auth` in `flux-system`) laufen auf dem **GitHub-Token
+des Altbetreibers**. Vorher durch einen Token von `gekko32` ersetzen (klassischer PAT,
 nur Scope `read:packages`, auf github.com als `gekko32` anlegen). Gebraucht wird
 er nur für das private `downloads-content`, die Deployments verweisen aber in
 allen drei Namespaces auf das Secret:
@@ -1278,22 +1278,22 @@ Manuell durch den Operator:
 
 ---
 
-### 6.8 Restbezüge zu Patrick lösen
+### 6.8 Restbezüge zum Altbetreiber lösen
 
-Ziel: Der neue Cluster hängt an keinem Konto und keiner Identität von Patrick.
+Ziel: Der neue Cluster hängt an keinem Konto und keiner Identität des Altbetreibers.
 Stand der Analyse 2026-10-21 (Altcluster):
 
 | Bezug | heute | Maßnahme |
 |---|---|---|
-| Tailnet | Knoten im Tailnet `p.korczewski@` | erledigt mit 5.1 (Tailnet `gekko32@github`) |
+| Tailnet | Knoten im Tailnet des Altbetreibers | erledigt mit 5.1 (Tailnet `gekko32@github`) |
 | ACME-Konto | ClusterIssuer `letsencrypt-prod` mit E-Mail `noreply-bachelorprojekt@mailbox.org` | erledigt in PR #20: E-Mail `quamain@web.de` (Gekko). Secret `letsencrypt-prod-key` **nicht** übernehmen (neuer Account-Key) |
-| DNS-01 | Webhook `lego-solver`, Provider ipv64, Secret `ipv64-api-key` | **Überholt seit 10.11.2026:** Nameserver und Zone liegen in Geralds Hetzner-Konto, Provider `hetzner`, Secret `hetzner-dns-token` (mentolder-prod #57), ipv64-Reste entfernt. Früher: **bewusst beibehalten** (Entscheidung Patrick, 2026-10-21): Die Zone `mentolder.de` bleibt in Patricks ipv64-Konto und wird dort gepflegt. Folge: Zertifikatserneuerung hängt an Patricks API-Key. Rotiert Patrick ihn, bekommt Gekko den neuen Wert für `ipv64-api-key` (Namespaces `workspace` und `cert-manager`) |
-| Identität | `KC_USER1_EMAIL=patrick@korczewski.de`, oauth2-proxy `allowed-emails=patrick@korczewski.de`, Pocket-ID-Bootstrap-Admin `paddione` | erledigt in PR #20: `KC_USER1` = `gekko`/`quamain@web.de`, `KC_USER2` = `paddione`/`patrick@korczewski.de`. Die Passwörter mittauschen, siehe unten. Bootstrap-Admin auf Gekko umstellen |
+| DNS-01 | Webhook `lego-solver`, Provider ipv64, Secret `ipv64-api-key` | **Überholt seit 10.11.2026:** Nameserver und Zone liegen in Geralds Hetzner-Konto, Provider `hetzner`, Secret `hetzner-dns-token` (mentolder-prod #57), ipv64-Reste entfernt. Früher: **bewusst beibehalten** (Entscheidung des Altbetreibers, 2026-10-21): Die Zone `mentolder.de` bleibt im ipv64-Konto des Altbetreibers und wird dort gepflegt. Folge: Zertifikatserneuerung hängt am API-Key des Altbetreibers. Rotiert der Altbetreiber ihn, bekommt Gekko den neuen Wert für `ipv64-api-key` (Namespaces `workspace` und `cert-manager`) |
+| Identität | `KC_USER1_EMAIL` und oauth2-proxy `allowed-emails` mit der Adresse des Altbetreibers, Pocket-ID-Bootstrap-Admin `paddione` | erledigt in PR #20: `KC_USER1` = `gekko`/`quamain@web.de`, `KC_USER2` = das Konto des Altbetreibers. Die Passwörter mittauschen, siehe unten. Bootstrap-Admin auf Gekko umstellen |
 | Datenbanken | Schemas/Skripte `bachelorprojekt`, `meetings` in `shared-db`; Repo-Embeddings aus `k1-embed` | beim Restore (6.4) nur mentolder-Daten zurückspielen; Embeddings-Tabellen von Bachelorprojekt nicht übernehmen |
 | Dev-Tools | `brain`, `sessions-server`, `oauth2-proxy-session-hub` | in PR #20 entfernt, ziehen nach devmesh |
-| Cluster-Zugang | Patricks Bachelorprojekt-CI hat ein Secret `FLEET_KUBECONFIG` für den **heutigen** fleet-Cluster (Gekkos Knoten), dazu die Cloud-Umgebung „mentolder-prod“ (`scripts/cloud-env/`) | Der Rebuild macht beide wertlos (neue Cluster-CA). Die neue Kubeconfig (`~/.kube/fleet`) bekommt nur Gekko. Patrick löscht die toten Secrets in Phase 9 |
+| Cluster-Zugang | Die Bachelorprojekt-CI des Altbetreibers hat ein Secret `FLEET_KUBECONFIG` für den **heutigen** fleet-Cluster (Gekkos Knoten), dazu die Cloud-Umgebung „mentolder-prod“ (`scripts/cloud-env/`) | Der Rebuild macht beide wertlos (neue Cluster-CA). Die neue Kubeconfig (`~/.kube/fleet`) bekommt nur Gekko. Der Altbetreiber löscht die toten Secrets in Phase 9 |
 | Node-Setup | `prod/cloud-init.yaml` lädt Skripte von `Paddione/Bachelorprojekt/main` | Skripte vendoren oder Zeilen entfernen, vor 5.3 |
-| Image-Pulls | `ghcr-pull-secret`/`ghcr-auth` mit Patricks GitHub-Token | erledigt in 6.1: ersetzt durch einen `read:packages`-Token von `gekko32`, `ghcr-auth` entfällt |
+| Image-Pulls | `ghcr-pull-secret`/`ghcr-auth` mit dem GitHub-Token des Altbetreibers | erledigt in 6.1: ersetzt durch einen `read:packages`-Token von `gekko32`, `ghcr-auth` entfällt |
 | Review | `CODEOWNERS` nennt `@Paddione @gekko32` | **bewusst beibehalten**: gemeinsames Review, Gekko ist auf allen Pfaden eingetragen |
 
 Passwörter zum Benutzertausch (`KC_USER1`/`KC_USER2`): Vor 6.1 in der
@@ -1310,7 +1310,6 @@ Prüfung:
 ```bash
 flux get sources all -A | grep -i paddione            # leer
 kubectl get clusterissuer letsencrypt-prod -o jsonpath='{.spec.acme.email}'   # Gekkos Adresse
-kubectl -n workspace get cm -o yaml | grep -ci 'korczewski'                    # 0 oder bewusst beibehalten
 ```
 
 ## Phase 7: Optionale Dienste
@@ -1527,7 +1526,7 @@ Cluster stabil läuft und die nächtlichen Backups grün sind.
 Erst wenn der neue Cluster **7 Tage** ohne Störung läuft und
 `flux get sources all -A` keine URL mit `Paddione` mehr zeigt.
 
-Diese Phase ändert `Paddione/Bachelorprojekt`. Patrick führt sie aus oder gibt
+Diese Phase ändert `Paddione/Bachelorprojekt`. Der Altbetreiber führt sie aus oder gibt
 sie ausdrücklich frei, als Chore-PR im **Draft**. Auto-Merge mergt dort
 Nicht-Drafts sofort.
 
@@ -1550,7 +1549,7 @@ wc -l ~/mentolder-ops/phase9-candidates.txt
 | `environments/sealed-secrets/fleet-mentolder.yaml`, `environments/certs/fleet-mentolder.pem` | Ersetzt durch SOPS in mentolder-prod |
 | `environments/.secrets/fleet-mentolder.yaml`, `environments/.secrets/sealed-secrets-key.fleet.yaml` | git-crypt-Ciphertext ohne Abnehmer. Vorher prüfen, dass Vaultwarden alle Werte hat |
 | `prod-mentolder/`, `prod-fleet/mentolder/`, `prod-fleet/website-mentolder/` | Overlays leben in mentolder-prod |
-| `prod-fleet/{platform,coturn,office,rustdesk,components,website-common}/` | nur, wenn `git grep` keine devmesh-/korczewski-Referenz zeigt |
+| `prod-fleet/{platform,coturn,office,rustdesk,components,website-common}/` | nur, wenn `git grep` keine devmesh-/Altmarken-Referenz zeigt |
 | mentolder-Targets in `scripts/flux-render-artifact.sh` und `.github/workflows/render-fleet-artifact.yml` | Render erfolgt in mentolder-prod |
 | `scripts/export-mentolder-prod.sh`, `docs/handover/mentolder-gekko/` | Übergabe abgeschlossen |
 | `scripts/hetzner/`, `scripts/fleet-dns-cutover.sh`, `scripts/fleet-membership-check.sh` | Knoten-Bootstrap jetzt in mentolder-prod (dieser Runbook) |
@@ -1560,18 +1559,18 @@ wc -l ~/mentolder-ops/phase9-candidates.txt
 
 ### 9.3 Bewusst behalten
 
-- App-Quellcode und Image-Builds für Patricks eigene Umgebungen. mentolder-prod
+- App-Quellcode und Image-Builds für die eigenen Umgebungen des Altbetreibers. mentolder-prod
   baut seit Phase 3.2 selbst und hängt nicht mehr daran.
 - Brand-Inhalte unter `website/src` (Inhalt, kein Deploy).
 - ADRs (`docs/adr/ADR-001`, `ADR-014` usw.) als Historie, mit einem Hinweis
   „abgelöst durch gekko32/mentolder-prod“.
-- E2E-Tests gegen `mentolder.de`: mit Patrick klären (testen Prod, deployen nicht).
+- E2E-Tests gegen `mentolder.de`: mit dem Altbetreiber klären (testen Prod, deployen nicht).
 
 ### 9.4 Prüfen und PR
 
 Nach dem Entfernen müssen die Suiten grün bleiben:
 `task test:changed`, `task workspace:validate`, Render-Workflow für devmesh. Dann
-Draft-PR mit Typ `chore(fleet): …`, Freigabe durch Patrick.
+Draft-PR mit Typ `chore(fleet): …`, Freigabe durch den Altbetreiber.
 
 `GATE`: Kandidatenliste und Diff-Statistik vorlegen.
 
@@ -1690,7 +1689,7 @@ möglich.
 | E5 | Hetzner-Firewall vor ufw: 22 nur von bekannten IPs, 6443/etcd geschlossen | gering |
 | E6 | Ein Knoten mit 16 GB RAM, wenn whisper/talk-transcriber dauerhaft laufen sollen (Phase 7.3) | Kosten |
 | E7 | Renovate in mentolder-prod für Images, Helm-Charts und k3s-Version | mittel |
-| E8 | Zweiter age-Empfänger (z. B. Patrick oder Offline-Schlüssel) in `.sops.yaml`, damit ein verlorener Vaultwarden-Zugang die Secrets nicht unbrauchbar macht | gering |
+| E8 | Zweiter age-Empfänger (z. B. eine zweite Person oder ein Offline-Schlüssel) in `.sops.yaml`, damit ein verlorener Vaultwarden-Zugang die Secrets nicht unbrauchbar macht | gering |
 
 ---
 
@@ -1706,5 +1705,5 @@ möglich.
 | Flux | `flux-system` aus `Paddione/Bachelorprojekt` (`flux/clusters/fleet-gekko`), `fleet-manifests` aus `ghcr.io/paddione`; Workloads aus `gekko32/mentolder-prod` (Namespace `gekko-mentolder`) |
 | Secrets | 20 SealedSecrets; ohne SealedSecret: `fuehrungsfunk`, `ntfy-tokens`, `pentest-internal-vault`, `ipv64-api-key`, `ghcr-pull-secret` (workspace), `letsencrypt-prod-key` |
 | Backups | CronJobs `db-backup` (02:00), `pvc-backup` (03:00), `db-restore-verify` (So 03:30), Ziel Filen `/Backup` |
-| Hetzner-Projekt | SSH-Keys `patrick@korczewski.de` und `gekko@mentolder-20260513` (= `gekko_ed25519`) hinterlegt, Image `ubuntu-26.04` verfügbar, keine Hetzner-Firewall, keine Volumes, Rebuild-/Delete-Schutz aus |
+| Hetzner-Projekt | SSH-Keys des Altbetreibers und `gekko@mentolder-20260513` (= `gekko_ed25519`) hinterlegt, Image `ubuntu-26.04` verfügbar, keine Hetzner-Firewall, keine Volumes, Rebuild-/Delete-Schutz aus |
 | SSH | Benutzer `gekko` mit `gekko_ed25519` und sudo ohne Passwort auf allen drei Knoten funktionsfähig, Port 22 öffentlich erreichbar |

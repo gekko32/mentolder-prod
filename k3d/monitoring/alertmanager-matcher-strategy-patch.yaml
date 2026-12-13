@@ -1,9 +1,8 @@
 # Hebt den namespace="monitoring"-Matcher auf, den der Prometheus Operator sonst per
 # Default (alertmanagerConfigMatcherStrategy=OnNamespace) an die AlertmanagerConfig
-# workspace-alerts haengt. Ohne diesen Patch fallen ALLE Alerts aus workspace und
-# workspace-korczewski auf den Default-Receiver "null" und werden verworfen — auch die
+# workspace-alerts haengt. Ohne diesen Patch fallen ALLE Alerts aus workspace auf den Default-Receiver "null" und werden verworfen — auch die
 # acht vorbestehenden Pflicht-Alerts, die saemtlich
-# namespace=~"workspace|workspace-korczewski" tragen.
+# einen namespace-Matcher auf workspace tragen.
 #
 # Nachgewiesen am fleet-Cluster (2026-08-24):
 #   amtool config routes test ... namespace=workspace  -> null

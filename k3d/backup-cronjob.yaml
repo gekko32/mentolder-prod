@@ -132,8 +132,6 @@ spec:
                   mkdir -p "$${BACKUP_DIR}"
 
                   # Dump all databases (all on shared-db instance).
-                  # website_massage und pocket_id_korczewski gehoeren zu korczewski und
-                  # wurden beim Neuaufbau 2026-10-21 nicht uebernommen.
                   for db in nextcloud vaultwarden website pocket_id claper; do
                     case "$${db}" in
                       nextcloud)   PASS="$${NEXTCLOUD_DB_PASSWORD}" ;;

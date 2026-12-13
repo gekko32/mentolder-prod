@@ -39,7 +39,7 @@ local-path-Speicher begrenzen die Platzierung, Talk-Prozesse besitzen lokalen
 Zustand. Counts größer als 1 sind deshalb kein unterstützter Betriebsvertrag.
 
 Die Änderung betrifft ausschließlich Fleet-Mentolder. Devmesh bleibt unverändert;
-der eingefrorene Korczewski-Workspace darf nicht aktiviert oder hochskaliert werden.
+der eingefrorene Altmarken-Workspace darf nicht aktiviert oder hochskaliert werden.
 
 Diese Produktionsschicht wird in `gekko32/mentolder-prod` geändert. Der bestehende
 Die Basen bleiben für diese Umstellung unverändert (siehe `VENDORED_FROM`). Rendering und Validierung

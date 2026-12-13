@@ -56,7 +56,7 @@ env_vars:
 
   - name: BRAND_ID
     required: true
-    default_dev: "korczewski"
+    default_dev: "mentolder"
 
   - name: CONTACT_EMAIL
     required: true
@@ -194,7 +194,7 @@ env_vars:
 
   # T901440: zentrale DB-Koordinaten der Website (shared-db-Instanz).
   # Defaults bilden den bisherigen Stand ab (Host aus WORKSPACE_NAMESPACE,
-  # DB/User website); korczewski setzt website_massage im zentralen Namespace.
+  # DB/User website).
   - name: WEBSITE_DB_NAMESPACE
     required: false
     default_dev: "workspace"
@@ -304,7 +304,7 @@ env_vars:
   - name: NEXTCLOUD_DB_HOST
     required: true
     default_dev: "nextcloud-db.workspace.svc.cluster.local"
-    description: "Cluster-internal FQDN of the Nextcloud MariaDB. Overridden per-brand in environments/{korczewski,fleet-korczewski}.yaml when the namespace differs from `workspace`."
+    description: "Cluster-internal FQDN of the Nextcloud MariaDB. Overridden per environment when the namespace differs from `workspace`."
 
   - name: AUTH_EXTERNAL_URL
     required: false
@@ -382,12 +382,12 @@ env_vars:
   - name: MEDIAVIEWER_HOST
     required: true
     default_dev: "mediaviewer.localhost"
-    description: "Public host of the mediaviewer widget (e.g. mediaviewer.korczewski.de)"
+    description: "Public host of the mediaviewer widget (e.g. mediaviewer.mentolder.de)"
 
   - name: VIDEOVAULT_DOMAIN
     required: true
     default_dev: "videovault.localhost"
-    description: "Public host of the VideoVault service (e.g. videovault.korczewski.de)"
+    description: "Public host of the VideoVault service (e.g. videovault.mentolder.de)"
 
 
 
@@ -553,11 +553,6 @@ env_vars:
     default_dev: "collabora-tls-dev"
     description: "Name of the TLS Secret the Collabora Ingress references. Auto-set to ${TLS_SECRET_NAME} in prod, dev-only literal otherwise."
 
-  - name: COLLABORA_HOST_2
-    required: false
-    default_dev: ""
-    description: "Second brand Collabora hostname (multi-brand office-stack only). Auto-derived in fleet-deploy; empty in single-brand deploys."
-
   - name: COLLABORA_ALIASGROUP2
     required: false
     default_dev: ""
@@ -664,21 +659,6 @@ env_vars:
     default_dev: ""
     description: "Traefik ingress middleware chain for Collabora office stack on primary brand."
 
-  - name: COLLABORA_INGRESS_MIDDLEWARES_2
-    required: false
-    default_dev: ""
-    description: "Traefik ingress middleware chain for Collabora office stack on Korczewski brand."
-
-  - name: COLLABORA_INGRESS_MIDDLEWARES_KORCZEWSKI
-    required: false
-    default_dev: ""
-    description: "Alias for COLLABORA_INGRESS_MIDDLEWARES_2."
-
-  - name: COLLABORA_TLS_SECRET_2
-    required: false
-    default_dev: "korczewski-tls"
-    description: "TLS secret name for Collabora ingress on Korczewski brand."
-
   - name: POCKET_ID_SMTP_TLS
     required: false
     default_dev: "none"
@@ -707,8 +687,8 @@ secrets:
   # KEYCLOAK_DB_PASSWORD and KEYCLOAK_ADMIN_PASSWORD removed — Keycloak decommissioned
   # (pocket-id-migration Welle 3, 2026-06-22). Point of no return reached — do NOT
   # re-seal or re-add. The keys were also purged from environments/.secrets/*.yaml and
-  # the Postgres `keycloak` databases and roles were dropped in workspace,
-  # workspace-korczewski and workspace-staging (T002205, 2026-07-26).
+  # the Postgres `keycloak` databases and roles were dropped in workspace
+  # and workspace-staging (T002205, 2026-07-26).
 
   - name: NEXTCLOUD_DB_PASSWORD
     required: true
@@ -753,8 +733,7 @@ secrets:
   #      BACKUP_DIR, STAMP, PASS, UPLOAD_PATH, FILEN_PATH, DUMP, SIZE
   #                          (k3d/backup-cronjob.yaml — script-local)
   #      DOMAIN, IP, IP_4, IP_6, IP_8, STATUS, FAILED
-  #                          (prod-korczewski/ddns-updater.yaml — script-local
-  #                           shell vars inside the ipv64 DDNS CronJob)
+  #                          (ipv64 DDNS CronJob of a former overlay — script-local)
   #
   # 3. Pod env vars sourced from a ConfigMap/Secret reference (not
   #    envsubst — the `${VAR}` in the script reads the container env):
@@ -777,12 +756,6 @@ secrets:
   #      COLLABORA_INGRESS_MIDDLEWARES
   #                          (k3d/office-stack/ingress.yaml — computed from
   #                           WORKSPACE_NAMESPACE in workspace:office:deploy)
-  #      COLLABORA_INGRESS_MIDDLEWARES_2
-  #                          (k3d/office-stack/ingress-korczewski.yaml — computed
-  #                           for the korczewski brand in workspace:office:deploy)
-  #      COLLABORA_TLS_SECRET_2
-  #                          (k3d/office-stack/ingress-korczewski.yaml — hardcoded
-  #                           to "korczewski-tls" in workspace:office:deploy)
   #      WEBSITE_PRIMARY_SERVICE
   #                          (k3d/website.yaml — derived from PRIMARY_FRONTEND
   #                           in workspace:deploy: "website" for astro,
@@ -887,29 +860,6 @@ secrets:
     extra_namespaces:
       - namespace: website
         secret: website-secrets
-
-  # T901440 (Massage-Tenant): Einfuehrungsstatus optional — die Keys werden
-  # von Hand in fleet-mentolder/fleet-korczewski angelegt und versiegelt.
-  # Der Massage-Key wird zusaetzlich nach website-secrets exportiert
-  # (ns_remap: website -> WEBSITE_NS des jeweiligen Envs).
-  - name: WEBSITE_MASSAGE_DB_PASSWORD
-    required: false
-    generate: true
-    length: 32
-    description: "Postgres role password for the `website_massage` DB inside the central shared-db (T901440)."
-    extra_namespaces:
-      - namespace: website
-        secret: website-secrets
-
-  # Per-key derivation overrides (T901698): `derive_version` pins this key to a
-  # different HKDF version than `derivation.version`; `derived: false` opts a
-  # `generate: true` key out of derivation (stays must-store). This entry uses
-  # the defaults (global version, derived because `generate: true`).
-  - name: POCKET_ID_KORCZEWSKI_DB_PASSWORD
-    required: false
-    generate: true
-    length: 32
-    description: "Postgres role password for the `pocket_id_korczewski` DB inside the central shared-db (T901440)."
 
   # WEBSITE_OIDC_SECRET removed — Keycloak decommissioned (pocket-id-migration Welle 3, 2026-06-22).
 
@@ -1131,7 +1081,7 @@ secrets:
   # shared website↔brett admin/E2E secret sent as the `x-e2e-secret` header (website
   # src/pages/api/admin/generate-3d/status.ts → brett src/server/auth.ts). It is still
   # actively used; its website-secrets mapping was erroneously dropped in pocket-id Welle 3
-  # (the website Deployment requires it, optional=false), breaking the korczewski website
+  # (the website Deployment requires it, optional=false), breaking the website
   # pod. Restored here so `env:seal` re-emits it into website-secrets. [T001156]
   - name: BRETT_OIDC_SECRET
     required: false
@@ -1663,7 +1613,7 @@ setup_vars:
     required: false
     legacy_only: true
     description: "wg-mesh public key for k3s-3"
-  # korczewski cluster
+  # pk-hetzner nodes
   - name: WG_MESH_PK4_PRIVATE_KEY
     required: false
     sealed: true
@@ -1688,10 +1638,10 @@ setup_vars:
   - name: WG_MESH_PK_L1_WORKER_PRIVATE_KEY
     required: false
     sealed: true
-    description: "wg-mesh private key for korczewski l1 worker node"
+    description: "wg-mesh private key for pk l1 worker node"
   - name: WG_MESH_PK_L1_WORKER_PUBLIC_KEY
     required: false
-    description: "wg-mesh public key for korczewski l1 worker node"
+    description: "wg-mesh public key for pk l1 worker node"
   # terminal-sidekick — WSL host (ttyd). Keypair generated on host via `scripts/terminal-sidekick-host.sh`.
   - name: WG_MESH_TERMINAL_PRIVATE_KEY
     required: false

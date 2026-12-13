@@ -1,5 +1,4 @@
 # Whisper transcription service — mentolder.
-# Copied from prod-korczewski/whisper.yaml.
 #
 # Placement: whisper laeuft auf den fleet-Control-Plane-Knoten
 # (pk-hetzner-4/6/8). Gesetzt wird das NICHT hier, sondern vom Wrapper

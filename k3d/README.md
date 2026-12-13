@@ -52,7 +52,6 @@ task workspace:deploy
 
 # Deploy to production (fleet cluster)
 task workspace:deploy ENV=mentolder
-task workspace:deploy ENV=korczewski
 ```
 
 Validate manifests before committing:

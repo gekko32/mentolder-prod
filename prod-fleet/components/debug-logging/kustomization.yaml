@@ -8,8 +8,8 @@ kind: Component
 # Routen, fehlende Env-Vars) durchsuchbar sein. Ausgewertet wird mit
 # `scripts/collect-debug-logs.sh` bzw. `task logs:debug-scan ENV=staging`.
 #
-# NUR STAGING. Diese Component wird bewusst NICHT von prod-fleet/mentolder oder
-# prod-fleet/korczewski eingebunden: Debug-Logs enthalten regelmaessig
+# NUR STAGING. Diese Component wird bewusst NICHT von prod-fleet/mentolder
+# eingebunden: Debug-Logs enthalten regelmaessig
 # Request-Bodies, Header und User-IDs — in Prod waere das ein DSGVO-Problem und
 # ausserdem ein Loki-Volumen-Problem.
 #

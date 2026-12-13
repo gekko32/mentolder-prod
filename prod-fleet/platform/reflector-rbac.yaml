@@ -10,10 +10,8 @@
 # $patch: delete them and avoid the SharedResource conflict that reverted the
 # 2026-05 merge.
 #
-# The ClusterRoleBinding lists BOTH brand SAs (workspace + workspace-korczewski)
-# so the per-namespace tls-sync CronJob in EITHER brand is authorized. The fleet
-# brand namespaces are fixed for Phase 2a, so they are hardcoded here rather than
-# templated.
+# The ClusterRoleBinding lists the tls-sync SA in workspace. The namespace is
+# fixed, so it is hardcoded here rather than templated.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:

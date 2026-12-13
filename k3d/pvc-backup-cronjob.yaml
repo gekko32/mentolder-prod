@@ -59,8 +59,7 @@ spec:
                   # Derive the namespace at runtime from the pod's serviceaccount.
                   # kustomize namespace-remapping does NOT rewrite string literals
                   # in container args, so a hardcoded NS=workspace operated in the
-                  # wrong namespace on the korczewski brand (workspace-korczewski)
-                  # and hit RBAC Forbidden. [T000368]
+                  # wrong namespace on a second brand and hit RBAC Forbidden. [T000368]
                   NS=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)
                   STAMP=$(date +%Y%m%d-%H%M%S)
                   MOUNTER="pvc-backup-mounter-$${STAMP}"
@@ -71,10 +70,8 @@ spec:
                   # are mounted LIVE (readOnly) by the mounter, which is then
                   # co-located on the owning pod's node via podAffinity so the
                   # RWO local-path volume is shareable — the same model already
-                  # used for nextcloud-data. mentolder keeps both data PVCs on
-                  # longhorn (cloned); korczewski has no Longhorn install, so its
-                   # vaultwarden PVC stays on local-path and is tarred
-                   # live. [T000403]
+                  # used for nextcloud-data. Clusters without Longhorn keep
+                  # local-path PVCs, which are tarred live. [T000403]
                    # Vaultwarden ist auf mentolder/fleet abgebaut [T016559]: fehlt die PVC,
                    # wird sie uebersprungen statt den ganzen Lauf (inkl. nextcloud-data)
                    # unter `set -e` abzubrechen.

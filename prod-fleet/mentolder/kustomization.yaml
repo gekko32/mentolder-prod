@@ -5,7 +5,7 @@ kind: Kustomization
 # prod-fleet/platform). Namespace stays workspace (set by the prod-mentolder/k3d
 # base). Zielbild T016529 (D2/D3/Q16): nur Prod auf gekko-hetzner-2/3/4
 # (embedded etcd), kein Longhorn (local-path als Default-StorageClass);
-# staging-/dev-/korczewski-Pfade laufen nicht ueber diese Kustomization
+# staging-/dev-Pfade laufen nicht ueber diese Kustomization
 # (Ziel devmesh). Website affinity comes from WEBSITE_NODE_AFFINITY in
 # environments/fleet-mentolder.yaml.
 resources:
@@ -54,7 +54,7 @@ replicas:
 # Ingress/Certificate render with empty hosts -> "*." / null dnsNames, rejected
 # by the API — surfaced by the Task 8 server-side dry-run) or dangerous (the
 # dev-db-refresh CronJob drops + recreates databases). Delete them here in the
-# mentolder wrapper (NOT fleet-common — korczewski has no equivalents, so a shared
+# mentolder wrapper (NOT fleet-common — other overlays have no equivalents, so a shared
 # delete would error). The harmless *.localhost dev IngressRoutes are left intact.
 patches:
   # tls-sync taeglich statt woechentlich: office, coturn und website bekommen das

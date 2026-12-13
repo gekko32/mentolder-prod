@@ -142,7 +142,7 @@ rules:
     verbs: ["get", "list"]
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["korczewski-tls", "workspace-wildcard-tls"]
+    resourceNames: ["workspace-wildcard-tls"]
     verbs: ["get"]
   - apiGroups: [""]
     resources: ["pods/log"]

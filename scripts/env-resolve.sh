@@ -98,7 +98,7 @@ for entry in schema.get("env_vars") or []:
             if dv is not None:
                 v = dv
         # Emit explicit keys even when blank so callers under `set -u`
-        # don't trip on e.g. CONTACT_PHONE="" in environments/korczewski.yaml.
+        # don't trip on e.g. CONTACT_PHONE="" in an environments/*.yaml.
         emit(name, v if v is not None else "")
     elif is_dev:
         dv = entry.get("default_dev")

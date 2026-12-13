@@ -59,7 +59,7 @@ metadata:
     # Ohne diese Annotation scheitert Flux am Dry-Run (RC-1): Job.spec.template
     # ist immutable — Flux kann geänderte Secrets/Envs nicht per Update
     # einspielen, der Dry-Run schlägt fehl und blockiert den gesamten
-    # flux-korczewski Kustomization-Health-Check.
+    # Kustomization-Health-Check.
     kustomize.toolkit.fluxcd.io/force: "enabled"
   labels:
     app: pocket-id

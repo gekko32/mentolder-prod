@@ -19,7 +19,7 @@
 # T016533: +url aus kube-prometheus-stack 92.x Grafana-run.sh-Testskript):
 # - Grafana/vendored (Quelle k3d/monitoring, nicht am Source fixbar):
 #   datasource cluster namespace url
-# - Shell-Runtime ohne $$-Escape (Quelle ddns-Skript im korczewski-Overlay,
+# - Shell-Runtime ohne $$-Escape (Quelle ddns-Skript eines frueheren Overlays,
 #   live heute leer-substituiert; $$-Migration als Follow-up offen):
 #   DOMAIN IP IP_4 IP_6 IP_8
 # - brain.yaml-JS-Familie (T901780; seit #6522 $${}-escaped und damit auch

@@ -18,8 +18,8 @@
 # Scope is deliberately narrow: T002174 documents dozens of legitimately
 # empty ${VAR} references (ConfigMap scripts, Grafana templates,
 # SealedSecret-sourced values), so only dnsNames/Host lines are checked.
-# Manifests without sessions content (e.g. the korczewski overlay, which
-# has no sessions Certificate) pass untouched — no false positives.
+# Manifests without sessions content (e.g. an overlay
+# without a sessions Certificate) pass untouched — no false positives.
 #
 # Usage:
 #   scripts/render-guard.sh <file> [...]   # check files, exit 1 on hit

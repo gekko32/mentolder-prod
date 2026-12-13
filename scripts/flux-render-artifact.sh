@@ -7,7 +7,7 @@
 # (Stand 2026-10-13, Chore T016564): identische render_component-Logik
 # und Guards, reduziert auf die Mentolder-Prod-Targets des Gekko-Clusters
 # (platform, mentolder, website-mentolder, coturn, sealed-secrets).
-# Korczewski-/Staging-/Dev-Bloecke sind entfallen — sie gehoeren nicht
+# Staging-/Dev- und Altmarken-Bloecke sind entfallen — sie gehoeren nicht
 # zum Uebergabe-Umfang und haben im Gekko-Repo keine Quelldaten mehr.
 set -euo pipefail
 

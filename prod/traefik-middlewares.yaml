@@ -23,7 +23,7 @@ spec:
 # X-Robots-Tag: noindex hält interne Dienste (Keycloak, Nextcloud, Vaultwarden, …)
 # aus Suchmaschinen. Die öffentliche Website nutzt bewusst NICHT diese Middleware,
 # sondern eine website-scoped Variante ohne noindex (siehe
-# prod-fleet/website-{mentolder,korczewski}/website-security-headers.yaml, T002052).
+# prod-fleet/website-mentolder/website-security-headers.yaml, T002052).
 # Der noindex MUSS hier explizit stehen, sonst entfernt ein workspace:deploy den
 # live vorhandenen Header und macht interne Login-Seiten indexierbar.
 apiVersion: traefik.io/v1alpha1

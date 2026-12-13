@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: domain-config
-  # KEIN namespace: hier — die Overlay-namespace:-Direktive (website / website-korczewski)
+  # KEIN namespace: hier — die Overlay-namespace:-Direktive (website)
   # re-namespaced diese ConfigMap brand-korrekt. NICHT hinzufügen.
 data:
   # Muss exakt dem prod/configmap-domains.yaml-Ausdruck entsprechen (SSOT, drift-guarded
