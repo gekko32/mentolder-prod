@@ -95,9 +95,6 @@ data:
   SITE_URL: "${WEBSITE_SITE_URL}"
   # CORS allowlist for a React SPA; empty → fail-closed (no React app)
   REACT_APP_ORIGIN: "${REACT_APP_ORIGIN}"
-  # System-test failure loop (Task 10): off by default. Flip to "true" only
-  # after the rollout checklist in feat/systemtest-failure-loop has been run.
-  SYSTEMTEST_LOOP_ENABLED: "${SYSTEMTEST_LOOP_ENABLED}"
   # Hinweise an den Admin (Kontakt, Buchung, Registrierung); ohne diese Zeile kam der Schalter nie an.
   EMAIL_NOTIFICATIONS_ENABLED: "${EMAIL_NOTIFICATIONS_ENABLED}"
 ---
@@ -304,11 +301,6 @@ spec:
                 secretKeyRef:
                   name: website-secrets
                   key: NEXTCLOUD_DB_PASSWORD
-            - name: INTERNAL_API_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: website-secrets
-                  key: INTERNAL_API_TOKEN
             - name: ARENA_WS_URL
               valueFrom:
                 configMapKeyRef:

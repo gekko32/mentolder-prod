@@ -72,8 +72,6 @@ env_vars:
   POCKET_ID_FRONTEND_URL: "https://auth.mentolder.de"
   POCKET_ID_DOMAIN: "auth.mentolder.de"
   POCKET_ID_URL: "http://pocket-id.workspace.svc.cluster.local:1411"
-  # System-test failure loop master kill-switch.
-  SYSTEMTEST_LOOP_ENABLED: "true"
   # Entwicklungswerkzeuge (ComfyUI, Web-Terminal, GPU-Host) laufen nicht in Prod;
   # leeres COMFY_HOST_IP schaltet die 3D-Generierung ab (503).
   # terminal-sidekick wird nicht gerendert; Pflichtwert nur fuer das Schema.
