@@ -40,7 +40,7 @@ data:
           id TEXT PRIMARY KEY,
           name TEXT NOT NULL
       );
-      INSERT INTO brands (id, name) VALUES ('mentolder', 'Mentolder'), ('korczewski', 'Korczewski') ON CONFLICT DO NOTHING;
+      INSERT INTO brands (id, name) VALUES ('mentolder', 'Mentolder') ON CONFLICT DO NOTHING;
 
       -- db-backup runs `pg_dump -U website -d website`. Schemas whose tables
       -- are owned by another role (postgres) fail "permission denied for
@@ -393,11 +393,7 @@ data:
         ('mentolder',  'claude',  true,  'claude-haiku-4-5-20251001','Claude (Anthropic)'),
         ('mentolder',  'openai',  false, 'gpt-4o-mini',              'ChatGPT (OpenAI)'),
         ('mentolder',  'mistral', false, 'mistral-small-latest',     'Mistral'),
-        ('mentolder',  'lumo',    false, null,                       'Lumo'),
-        ('korczewski', 'claude',  true,  'claude-haiku-4-5-20251001','Claude (Anthropic)'),
-        ('korczewski', 'openai',  false, 'gpt-4o-mini',              'ChatGPT (OpenAI)'),
-        ('korczewski', 'mistral', false, 'mistral-small-latest',     'Mistral'),
-        ('korczewski', 'lumo',    false, null,                       'Lumo')
+        ('mentolder',  'lumo',    false, null,                       'Lumo')
       ON CONFLICT (brand, provider) DO NOTHING;
       CREATE UNIQUE INDEX IF NOT EXISTS uq_ki_config_one_active_per_brand
         ON coaching.ki_config (brand)
@@ -821,7 +817,7 @@ data:
           id TEXT PRIMARY KEY,
           name TEXT NOT NULL
       );
-      INSERT INTO brands (id, name) VALUES ('mentolder', 'Mentolder'), ('korczewski', 'Korczewski') ON CONFLICT DO NOTHING;
+      INSERT INTO brands (id, name) VALUES ('mentolder', 'Mentolder') ON CONFLICT DO NOTHING;
 
       -- db-backup runs `pg_dump -U website -d website`. Schemas whose tables
       -- are owned by another role (postgres) fail "permission denied for
@@ -1204,11 +1200,7 @@ data:
         ('mentolder',  'claude',  true,  'claude-haiku-4-5-20251001','Claude (Anthropic)'),
         ('mentolder',  'openai',  false, 'gpt-4o-mini',              'ChatGPT (OpenAI)'),
         ('mentolder',  'mistral', false, 'mistral-small-latest',     'Mistral'),
-        ('mentolder',  'lumo',    false, null,                       'Lumo'),
-        ('korczewski', 'claude',  true,  'claude-haiku-4-5-20251001','Claude (Anthropic)'),
-        ('korczewski', 'openai',  false, 'gpt-4o-mini',              'ChatGPT (OpenAI)'),
-        ('korczewski', 'mistral', false, 'mistral-small-latest',     'Mistral'),
-        ('korczewski', 'lumo',    false, null,                       'Lumo')
+        ('mentolder',  'lumo',    false, null,                       'Lumo')
       ON CONFLICT (brand, provider) DO NOTHING;
       CREATE UNIQUE INDEX IF NOT EXISTS uq_ki_config_one_active_per_brand
         ON coaching.ki_config (brand)
