@@ -83,9 +83,6 @@ data:
   LLM_RERANKER_URL: "${LLM_RERANKER_URL}"
   LLM_ENABLED: "${LLM_ENABLED}"
   LLM_RERANK_ENABLED: "${LLM_RERANK_ENABLED}"
-  # KORE-Assistent (no-LLM keyword-search mode for now)
-  ENABLE_ASSISTANT_ADMIN: "true"
-  ENABLE_ASSISTANT_PORTAL: "true"
   # Brett
   BRETT_DOMAIN: "${BRETT_DOMAIN}"
   BRETT_INTERNAL_URL: "http://brett.${WORKSPACE_NAMESPACE}.svc.cluster.local:3000"
@@ -105,7 +102,9 @@ data:
   EMAIL_NOTIFICATIONS_ENABLED: "${EMAIL_NOTIFICATIONS_ENABLED}"
 ---
 
-# ── Monitoring RBAC ──────────────────────────────────────────────────────────
+# ── ServiceAccount ──────────────────────────────────────────────────────────
+# A50 (13.12.2026): Die Website spricht nicht mehr mit der Kubernetes-API (SDLC-Bereich
+# entfernt). Deshalb keine Rollen mehr und kein eingebundenes API-Token.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -113,92 +112,7 @@ metadata:
   namespace: ${WEBSITE_NAMESPACE}
   labels:
     app: website
----
-
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
-metadata:
-  name: ${WEBSITE_NAMESPACE}-monitoring-reader
-  labels:
-    app: website
-rules:
-  - apiGroups: [""]
-    resources: ["pods", "events", "nodes", "namespaces", "configmaps", "persistentvolumeclaims", "services"]
-    verbs: ["get", "list"]
-  - apiGroups: ["apps"]
-    resources: ["deployments"]
-    verbs: ["get", "list"]
-  - apiGroups: ["batch"]
-    resources: ["cronjobs", "jobs"]
-    verbs: ["get", "list"]
-  - apiGroups: ["networking.k8s.io"]
-    resources: ["ingresses"]
-    verbs: ["get", "list"]
-  - apiGroups: ["traefik.io", "traefik.containo.us"]
-    resources: ["ingressroutes"]
-    verbs: ["get", "list"]
-  - apiGroups: ["metrics.k8s.io"]
-    resources: ["pods", "nodes"]
-    verbs: ["get", "list"]
-  - apiGroups: [""]
-    resources: ["secrets"]
-    resourceNames: ["workspace-wildcard-tls"]
-    verbs: ["get"]
-  - apiGroups: [""]
-    resources: ["pods/log"]
-    verbs: ["get"]
----
-
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
-metadata:
-  name: ${WEBSITE_NAMESPACE}-monitoring-reader
-  labels:
-    app: website
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: ${WEBSITE_NAMESPACE}-monitoring-reader
-subjects:
-  - kind: ServiceAccount
-    name: website
-    namespace: ${WEBSITE_NAMESPACE}
----
-
-# ── Website self-exec & ops: namespaced pods/exec and patch for website SA ───
-# T900110: exec is no longer cluster-wide (removed from ClusterRole above).
-# T900114: deployments/patch scoped to website namespace (ClusterRole is read-only).
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: website-self-exec
-  namespace: ${WEBSITE_NAMESPACE}
-  labels:
-    app: website
-rules:
-  - apiGroups: [""]
-    resources: ["pods/exec"]
-    verbs: ["create"]
-  - apiGroups: ["apps"]
-    resources: ["deployments"]
-    verbs: ["patch"]
----
-
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: website-self-exec
-  namespace: ${WEBSITE_NAMESPACE}
-  labels:
-    app: website
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: website-self-exec
-subjects:
-  - kind: ServiceAccount
-    name: website
-    namespace: ${WEBSITE_NAMESPACE}
+automountServiceAccountToken: false
 ---
 
 # ── Website Deployment ────────────────────────────────────────────────────────
