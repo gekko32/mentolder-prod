@@ -24,8 +24,7 @@ env_vars:
   WEBSITE_IMAGE: website
   WEBSITE_NAMESPACE: website
   # PRIMARY_FRONTEND (T001490) — apex web.mentolder.de serves the Astro SSR
-  # (website). Switch to `react` to put the React SPA behind the apex instead
-  # (mentolder-web still serves react.mentolder.de either way).
+  # (website). Die React-Seite (mentolder-web) ist seit 13.12.2026 entfernt (A37).
   PRIMARY_FRONTEND: astro
   WORKSPACE_NAMESPACE: workspace
   # T901777: Fleet-Cluster-CIDRs (k3s-Defaults) fuer die NetworkPolicies.
@@ -64,8 +63,9 @@ env_vars:
   NEXTCLOUD_DB_HOST: nextcloud-db.workspace.svc.cluster.local
   WEBSITE_HOST: web.mentolder.de
   WEBSITE_SITE_URL: "https://web.mentolder.de"
-  # CORS allowlist origin for the React SPA at react.mentolder.de
-  REACT_APP_ORIGIN: "https://react.mentolder.de"
+  # CORS allowlist origin for a React SPA. Leer = keine fremde Herkunft
+  # (react.mentolder.de entfernt 13.12.2026, A37).
+  REACT_APP_ORIGIN: ""
   # Pocket ID is now the auth provider on auth.mentolder.de
   POCKET_ID_FRONTEND_URL: "https://auth.mentolder.de"
   POCKET_ID_DOMAIN: "auth.mentolder.de"

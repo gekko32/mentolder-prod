@@ -84,8 +84,8 @@ patches:
 
   # ── static-web-server (SWS) Dienste ───────────────────────────────────────
   #     Erkennbar an SERVER_ROOT/SERVER_PORT im Container-Env.
-  #     mediaviewer-widget und mentolder-web sind bewusst NICHT dabei: sie
-  #     fuehren keine SERVER_*-Variablen und sind damit kein SWS.
+  #     mediaviewer-widget ist bewusst NICHT dabei: es
+  #     fuehrt keine SERVER_*-Variablen und ist damit kein SWS.
   - target: { kind: Deployment, name: downloads }
     patch: |-
       apiVersion: apps/v1

@@ -53,8 +53,6 @@ resources:
   - einvoice-sidecar.yaml
   # Systemisches Brett
   - brett.yaml
-  # mentolder.de React-Site (react.mentolder.de / react.localhost)
-  - mentolder-web.yaml
   # Mediaviewer Widget
   - mediaviewer-widget.yaml
   - oauth2-proxy-mediaviewer.yaml

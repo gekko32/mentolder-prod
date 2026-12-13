@@ -96,7 +96,7 @@ data:
   # (retrigger attempt 2 — attempt 1 in #3171 failed because render-fleet-artifact.yml
   # itself was broken; that's fixed now in T002146/#3172)
   SITE_URL: "${WEBSITE_SITE_URL}"
-  # CORS allowlist for the React SPA (react.<brand>); empty → fail-closed (no React app)
+  # CORS allowlist for a React SPA; empty → fail-closed (no React app)
   REACT_APP_ORIGIN: "${REACT_APP_ORIGIN}"
   # System-test failure loop (Task 10): off by default. Flip to "true" only
   # after the rollout checklist in feat/systemtest-failure-loop has been run.
@@ -547,9 +547,7 @@ spec:
 # ── IngressRoute ─────────────────────────────────────────────────────────────
 # T001490 Task 9: apex Host(`${WEBSITE_HOST}`) backend is selected by
 # `WEBSITE_PRIMARY_SERVICE`, derived from `PRIMARY_FRONTEND` (astro|react) in
-# the deploy task. The Astro SSR is the default; React (mentolder-web) is
-# always deployed too, so the switch is one line + deploy. Per-service hosts
-# (react.<brand>, admin.<brand>, …) are unaffected.
+# the deploy task. Only the Astro SSR remains (mentolder-web removed, A37).
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
