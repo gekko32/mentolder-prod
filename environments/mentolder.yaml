@@ -70,8 +70,6 @@ env_vars:
   POCKET_ID_FRONTEND_URL: "https://auth.mentolder.de"
   POCKET_ID_DOMAIN: "auth.mentolder.de"
   POCKET_ID_URL: "http://pocket-id.workspace.svc.cluster.local:1411"
-  # System-test failure loop master kill-switch (Task 10).
-  SYSTEMTEST_LOOP_ENABLED: "true"
   LLM_HOST_IP: "192.168.100.10"
   COMFY_HOST_IP: "192.168.100.10"
   COMFY_PORT: "8189"
