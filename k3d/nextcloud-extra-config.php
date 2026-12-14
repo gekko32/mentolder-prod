@@ -37,6 +37,12 @@ $CONFIG = [
     'skeletondirectory' => '',
     'templatedirectory' => '',
 
+    // 14.12.2026 (A83, Handtest B8): nach der Anmeldung direkt in die Dateiliste statt ins Dashboard,
+    // ohne Handbuch-Links und ohne öffentliche Profilseite. Gilt für alle Konten.
+    'defaultapp'           => 'files',
+    'knowledgebaseenabled' => false,
+    'profile.enabled'      => false,
+
     // Admin warnings
     'default_phone_region'     => 'DE',
     'maintenance_window_start' => 1,
