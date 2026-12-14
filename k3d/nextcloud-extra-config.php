@@ -28,6 +28,11 @@ $CONFIG = [
         'dbindex' => 0,
     ],
 
+    // 14.12.2026 (F89, A83): Abmeldung nach 60 Min. ohne Aktivität, für alle Konten.
+    // auto_logout meldet auch ab, wenn ein offener Tab die Sitzung per Keepalive verlängern würde.
+    'session_lifetime' => 3600,
+    'auto_logout'      => true,
+
     // Admin warnings
     'default_phone_region'     => 'DE',
     'maintenance_window_start' => 1,
