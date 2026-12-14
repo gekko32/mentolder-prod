@@ -21,7 +21,9 @@ $CONFIG = [
     'mail' => 'email',
   ],
   'oidc_login_scope'             => 'openid email profile',
-  'oidc_login_disable_registration' => false,
+  // 14.12.2026 (A83): Nextcloud legt keine Konten mehr selbst an. Klientenkonten legt die Website an,
+  // wenn Gerald in der Klientenakte "Nextcloud" einschaltet; oidc_login nimmt dann das vorhandene Konto.
+  'oidc_login_disable_registration' => true,
   'oidc_login_tls_verify'        => true,
   'oidc_login_groups_attribute'  => 'isAdmin',
   'oidc_login_admin_group'       => 'true',
