@@ -33,6 +33,10 @@ $CONFIG = [
     'session_lifetime' => 3600,
     'auto_logout'      => true,
 
+    // 14.12.2026 (A83, K9): neue Konten ohne Nextcloud-Beispieldateien und -Vorlagen.
+    'skeletondirectory' => '',
+    'templatedirectory' => '',
+
     // Admin warnings
     'default_phone_region'     => 'DE',
     'maintenance_window_start' => 1,
