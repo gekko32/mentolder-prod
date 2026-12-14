@@ -43,6 +43,11 @@ $CONFIG = [
     'knowledgebaseenabled' => false,
     'profile.enabled'      => false,
 
+    // 14.12.2026 (A83, F93): keine App-Passwörter unter Einstellungen → Sicherheit (sonst Zugriff ohne
+    // Pocket ID und ohne 60-Min.-Abmeldung). Nextcloud-Programme für PC/Handy holen ihr Passwort
+    // weiter über die Anmeldung im Browser (Login Flow), die prüft diesen Schalter nicht.
+    'auth_can_create_app_token' => false,
+
     // Admin warnings
     'default_phone_region'     => 'DE',
     'maintenance_window_start' => 1,
