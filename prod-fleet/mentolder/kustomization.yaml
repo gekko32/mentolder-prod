@@ -83,9 +83,11 @@ patches:
   # Ressource, die gar nicht entsteht, ist folgenlos — behauptet aber die Existenz
   # von etwas, das es nicht gibt.
 
-  # T002207: remove all one-shot Jobs from the brand overlay — they now
-  # live in flux-<brand>-jobs Kustomization with force:true and wait:false,
-  # preventing a broken Job from gating the entire brand deploy.
+  # T002207: remove all one-shot Jobs from the brand overlay, damit ein
+  # haengender Job nie den ganzen Deploy blockiert. Die Jobs laufen ueber
+  # prod-fleet/mentolder-jobs und die Flux-Kustomization "mentolder-jobs"
+  # (force, wait: false). Bis F105 (15.12.2026) gab es die nicht, die Jobs
+  # liefen in Prod nie. Neuer Job: in prod-fleet/mentolder-jobs eintragen.
   - target: { group: batch, version: v1, kind: Job }
     patch: |-
       $patch: delete

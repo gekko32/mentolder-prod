@@ -283,6 +283,17 @@ cd "$PROJECT_DIR"
   render_component prod-fleet/rustdesk "${OUT_DIR}/rustdesk/rustdesk.yaml"
 )
 
+# 5g. Mentolder-Einmal-Jobs (F105, 15.12.2026): eigene Flux-Kustomization
+#     "mentolder-jobs" (force, wait: false), damit Jobs das Hauptpaket nie
+#     blockieren. Aktuell nur pocket-id-client-seed.
+(
+  set +u
+  source scripts/env-resolve.sh fleet-mentolder 2>/dev/null
+  apply_schema_defaults
+  mkdir -p "${OUT_DIR}/mentolder-jobs"
+  render_component prod-fleet/mentolder-jobs "${OUT_DIR}/mentolder-jobs/mentolder-jobs.yaml"
+)
+
 # 5. Secrets kommen nicht mehr als SealedSecrets aus dem Artefakt, sondern
 #    SOPS-verschluesselt aus ./secrets im Git-Repo (Kustomization
 #    mentolder-secrets, siehe flux/clusters/fleet/ks-secrets.yaml).
@@ -293,7 +304,7 @@ cd "$PROJECT_DIR"
 # (T002207)
 echo "flux-render: running validation gate..."
 VALIDATION_FAILED=0
-for tree_dir in "${OUT_DIR}/mentolder" "${OUT_DIR}/platform" "${OUT_DIR}/website-mentolder" "${OUT_DIR}/coturn" "${OUT_DIR}/office" "${OUT_DIR}/rustdesk"; do
+for tree_dir in "${OUT_DIR}/mentolder" "${OUT_DIR}/platform" "${OUT_DIR}/website-mentolder" "${OUT_DIR}/coturn" "${OUT_DIR}/office" "${OUT_DIR}/rustdesk" "${OUT_DIR}/mentolder-jobs"; do
   manifest="${tree_dir}/$(basename "${tree_dir}").yaml"
   if [ ! -f "$manifest" ]; then
     echo "VALIDATION FAILED: missing ${manifest}" >&2
