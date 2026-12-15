@@ -248,7 +248,10 @@ spec:
                   ;;
               esac
 
-              # client rows: id|secretEnv|secretKey|callbackUrl
+              # client rows: id|secretEnv|secretKey|callbackUrl[|logoutCallbackUrl]
+              # logoutCallbackUrl (optional, F103 15.12.2026): Ruecksprung nach der
+              # OIDC-Abmeldung (post_logout_redirect_uri). Ohne Eintrag bleibt
+              # Pocket ID nach end-session auf seiner eigenen /logout-Seite stehen.
               # secretKey is the literal key in the workspace-secrets k8s
               # Secret -- used to write a newly-generated secret back on
               # first create (T001435).
@@ -269,7 +272,7 @@ spec:
               vaultwarden|SECRET_vaultwarden|POCKET_ID_VAULTWARDEN_SECRET|$${SCHEME}://vault.$${SUFFIX}/identity/connect/oidc-signin
               nextcloud|SECRET_nextcloud|POCKET_ID_NEXTCLOUD_SECRET|$${SCHEME}://files.$${SUFFIX}/apps/oidc_login/oidc
               grafana|SECRET_grafana|POCKET_ID_GRAFANA_SECRET|$${SCHEME}://grafana.$${SUFFIX}/login/generic_oauth
-              website|SECRET_website|POCKET_ID_WEBSITE_SECRET|$${WEBSITE_CALLBACKS}
+              website|SECRET_website|POCKET_ID_WEBSITE_SECRET|$${WEBSITE_CALLBACKS}|$${SCHEME}://web.$${SUFFIX}
               rustdesk-web|SECRET_rustdeskweb|POCKET_ID_RUSTDESK_WEB_SECRET|$${SCHEME}://remote.$${SUFFIX}/oauth2/callback
               brain|SECRET_brain|POCKET_ID_BRAIN_SECRET|$${SCHEME}://brain.$${SUFFIX}/oauth2/callback
               terminal-sidekick|SECRET_terminal|POCKET_ID_TERMINAL_SECRET|$${SCHEME}://terminal.$${SUFFIX}/oauth2/callback
@@ -363,7 +366,10 @@ spec:
               #     now written back into workspace-secrets/<secretKey>
               #     immediately, so the two are created in sync.
               upsert() {
-                cid="$1"; secret="$2"; secret_key="$3"; cb="$4"
+                cid="$1"; secret="$2"; secret_key="$3"; cb="$4"; logout="$5"
+                # F103: leer -> [] (wie bisher), sonst ["<url>"]
+                logout_json=""
+                [ -n "$logout" ] && logout_json="\"$${logout}\""
                 if [ -z "$secret" ]; then
                   echo "skip $${cid} (no secret configured)"; return 0
                 fi
@@ -374,7 +380,7 @@ spec:
                 real_id=$(find_client_id "$cid")
                 if [ -n "$real_id" ]; then
                   curl -fsS $CURL_RETRY -X PUT -H "$AUTH" -H "$CT" \
-                    -d "$(printf '{"name":"%s","callbackURLs":["%s"],"logoutCallbackURLs":[],"isPublic":false,"pkceEnabled":false,"requiresReauthentication":false,"requiresPushedAuthorizationRequests":false}' "$cid" "$cb_json")" \
+                    -d "$(printf '{"name":"%s","callbackURLs":["%s"],"logoutCallbackURLs":[%s],"isPublic":false,"pkceEnabled":false,"requiresReauthentication":false,"requiresPushedAuthorizationRequests":false}' "$cid" "$cb_json" "$logout_json")" \
                     "$${API}/api/oidc/clients/$${real_id}" </dev/null >/dev/null
                   echo "updated $${cid} (id=$${real_id}), secret unchanged"
                 else
@@ -390,7 +396,7 @@ spec:
                   # exist." Die API akzeptiert eine gesetzte id (verifiziert
                   # gegen v2.x: POST mit "id" -> 201, id uebernommen).
                   created=$(curl -fsS $CURL_RETRY -X POST -H "$AUTH" -H "$CT" \
-                    -d "$(printf '{"id":"%s","name":"%s","callbackURLs":["%s"],"logoutCallbackURLs":[],"isPublic":false,"pkceEnabled":false,"requiresReauthentication":false,"requiresPushedAuthorizationRequests":false}' "$cid" "$cid" "$cb_json")" \
+                    -d "$(printf '{"id":"%s","name":"%s","callbackURLs":["%s"],"logoutCallbackURLs":[%s],"isPublic":false,"pkceEnabled":false,"requiresReauthentication":false,"requiresPushedAuthorizationRequests":false}' "$cid" "$cid" "$cb_json" "$logout_json")" \
                     "$${API}/api/oidc/clients" </dev/null)
                   new_id=$(echo "$created" | sed -E 's/.*"id":"([^"]+)".*/\1/')
                   # T901773: v2.14-Endpoint ist /secrets (Plural) -- /secret antwortet 404.
@@ -406,12 +412,12 @@ spec:
                 fi
               }
 
-              echo "$ROWS" | while IFS='|' read -r cid env secret_key cb; do
+              echo "$ROWS" | while IFS='|' read -r cid env secret_key cb logout; do
                 [ -z "$cid" ] && continue
                 # T901061: eval 'secret="$'$env'"' wertet $env indirekt aus, ohne dass Flux
                 # postBuild ($$ -> $) oder die Shell-Doppelquotes den Variablennamen einsetzen.
                 eval 'secret="$'$env'"'
-                upsert "$cid" "$secret" "$secret_key" "$cb"
+                upsert "$cid" "$secret" "$secret_key" "$cb" "$logout"
               done
               
               # ── User-group provisioning (T001579) ─────────────────────────
