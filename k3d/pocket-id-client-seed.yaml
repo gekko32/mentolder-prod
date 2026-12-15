@@ -26,9 +26,11 @@
 # (RBAC: pocket-id-client-seed-rbac.yaml, pocket-id-client-seed-website-rbac.yaml).
 # Zeilen ohne Schluessel im Secret werden uebersprungen.
 #
-# API (Pocket ID 2.19.1): Header X-API-KEY (nicht Bearer, T001355).
+# API: Header X-API-KEY (nicht Bearer, T001355). Pocket ID 2.x:
 #   GET/PUT /api/oidc/clients/<id>, POST /api/oidc/clients (mit "id"),
 #   POST /api/oidc/clients/<id>/secrets, GET/POST /api/user-groups.
+#   Pocket ID 3.x: dieselben unter /api/admin/clients und /api/admin/user-groups
+#   (A33). Der Job erkennt die Version beim Start selbst.
 # ═══════════════════════════════════════════════════════════════════
 apiVersion: batch/v1
 kind: Job
@@ -171,8 +173,19 @@ spec:
               tmp=$(mktemp -d)
               trap 'rm -rf "$tmp"' EXIT
 
+              # A33 (15.12.2026): Pocket ID v3 hat die Verwaltungspfade verlegt
+              # (/api/oidc/clients -> /api/admin/clients, /api/user-groups ->
+              # /api/admin/user-groups). Einmal erkennen, welche Version antwortet:
+              # unbekannter Pfad = 404 {"error":"API endpoint not found"}.
+              CL=/api/admin/clients; GR=/api/admin/user-groups
+              code=$(curl -sS $retry -o "$tmp/form.json" -w '%{http_code}' -H "$auth" "$API$CL" </dev/null 2>/dev/null || true)
+              if [ "$code" = 404 ] && jq -e '.error == "API endpoint not found"' "$tmp/form.json" >/dev/null 2>&1; then
+                CL=/api/oidc/clients; GR=/api/user-groups
+              fi
+              echo "Pocket-ID-Pfade: $CL, $GR"
+
               # T001995/T901774: Schluessel pruefen, bevor irgendeine Zeile bearbeitet wird.
-              code=$(curl -sS $retry -o /dev/null -w '%{http_code}' -H "$auth" "$API/api/oidc/clients" </dev/null 2>/dev/null || true)
+              code=$(curl -sS $retry -o /dev/null -w '%{http_code}' -H "$auth" "$API$CL" </dev/null 2>/dev/null || true)
               case "$code" in
                 2??) ;;
                 401|403)
@@ -233,7 +246,7 @@ spec:
                   echo "$cid: uebersprungen (kein Schluessel im Secret)"; return 0
                 fi
                 soll_cb=$(als_liste "$cb"); soll_lo=$(als_liste "$logout")
-                code=$(curl -sS $retry -o "$tmp/ist.json" -w '%{http_code}' -H "$auth" "$API/api/oidc/clients/$cid" </dev/null || true)
+                code=$(curl -sS $retry -o "$tmp/ist.json" -w '%{http_code}' -H "$auth" "$API$CL/$cid" </dev/null || true)
                 case "$code" in
                   200) ;;
                   404)
@@ -242,9 +255,9 @@ spec:
                     fi
                     neu=$(jq -n -c --arg id "$cid" --arg n "$anzeige" --argjson cb "$soll_cb" --argjson lo "$soll_lo" \
                       '{id: $id, name: $n, callbackURLs: $cb, logoutCallbackURLs: $lo, isPublic: false, pkceEnabled: false, requiresReauthentication: false, requiresPushedAuthorizationRequests: false}')
-                    curl -fsS $retry -X POST -H "$auth" -H "$ct" -d "$neu" "$API/api/oidc/clients" </dev/null >/dev/null
+                    curl -fsS $retry -X POST -H "$auth" -H "$ct" -d "$neu" "$API$CL" </dev/null >/dev/null
                     # T901773: /secrets (Plural)
-                    gen=$(curl -fsS $retry -X POST -H "$auth" -H "$ct" "$API/api/oidc/clients/$cid/secrets" </dev/null)
+                    gen=$(curl -fsS $retry -X POST -H "$auth" -H "$ct" "$API$CL/$cid/secrets" </dev/null)
                     klartext=$(printf '%s' "$gen" | jq -r '.secret // empty')
                     if [ -z "$klartext" ]; then
                       echo "ERROR: $cid angelegt, aber kein Schluessel in der Antwort" >&2; fehler=1; return 0
@@ -273,12 +286,12 @@ spec:
                 vorher=$(rest_summe "$tmp/ist.json")
                 jq -c --arg n "$anzeige" --argjson cb "$soll_cb" --argjson lo "$soll_lo" \
                   '.name = $n | .callbackURLs = $cb | .logoutCallbackURLs = $lo' "$tmp/ist.json" > "$tmp/neu.json"
-                curl -fsS $retry -X PUT -H "$auth" -H "$ct" --data-binary @"$tmp/neu.json" "$API/api/oidc/clients/$cid" </dev/null >/dev/null
-                curl -fsS $retry -H "$auth" "$API/api/oidc/clients/$cid" -o "$tmp/nach.json" </dev/null
+                curl -fsS $retry -X PUT -H "$auth" -H "$ct" --data-binary @"$tmp/neu.json" "$API$CL/$cid" </dev/null >/dev/null
+                curl -fsS $retry -H "$auth" "$API$CL/$cid" -o "$tmp/nach.json" </dev/null
                 nachher=$(rest_summe "$tmp/nach.json")
                 if [ "$vorher" != "$nachher" ]; then
                   echo "ERROR: $cid uebrige Felder veraendert ($vorher -> $nachher), schreibe vorherigen Stand zurueck" >&2
-                  curl -fsS $retry -X PUT -H "$auth" -H "$ct" --data-binary @"$tmp/ist.json" "$API/api/oidc/clients/$cid" </dev/null >/dev/null || true
+                  curl -fsS $retry -X PUT -H "$auth" -H "$ct" --data-binary @"$tmp/ist.json" "$API$CL/$cid" </dev/null >/dev/null || true
                   fehler=1; return 0
                 fi
                 echo "$cid: geaendert:$aenderung (uebrige Felder $nachher unveraendert)"
@@ -295,7 +308,7 @@ spec:
 
               # Gruppen (T001579): nur anlegen, wenn sie fehlen. Mitgliedschaften
               # pflegt der Job nie.
-              curl -fsS $retry -H "$auth" "$API/api/user-groups?pagination%5Blimit%5D=100" -o "$tmp/gruppen.json" </dev/null
+              curl -fsS $retry -H "$auth" "$API$GR?pagination%5Blimit%5D=100" -o "$tmp/gruppen.json" </dev/null
               for g in "workspace-users|Workspace Users" "workspace-owners|Workspace Owners"; do
                 gname="$${g%%|*}"; gfriendly="$${g#*|}"
                 if jq -e --arg n "$gname" '(.data // .) | map(select(.name == $n)) | length > 0' "$tmp/gruppen.json" >/dev/null; then
@@ -305,7 +318,7 @@ spec:
                 else
                   curl -fsS $retry -X POST -H "$auth" -H "$ct" \
                     -d "$(jq -n -c --arg n "$gname" --arg f "$gfriendly" '{name: $n, friendlyName: $f}')" \
-                    "$API/api/user-groups" </dev/null >/dev/null
+                    "$API$GR" </dev/null >/dev/null
                   echo "Gruppe $gname: angelegt"
                 fi
               done
