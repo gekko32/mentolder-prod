@@ -12,7 +12,6 @@ resources:
   # Kerndienste
   - nextcloud.yaml
   - nextcloud-redis.yaml
-  - nextcloud-notification-config-job.yaml
   # Nextcloud Talk HPB + Whiteboard
   # NB: coturn + janus (k3d/coturn-stack) and Collabora
   # (k3d/office-stack) are deployed separately via task workspace:office:deploy
@@ -85,8 +84,10 @@ resources:
   # Pocket ID — passkey-first OIDC provider on auth.<domain>, sole OIDC
   # issuer of the platform (T001068).
   - pocket-id.yaml
-  - pocket-id-db-init-sql.yaml
-  # OIDC client seed Job (T001087) — idempotently registers the 16 clients
+  # F105 (15.12.2026): db-init-Job und pocket-id-db-init-sql entfernt (legte u. a.
+  # Admin "paddione" + API-Schluessel "seed-deploy" wieder an). Neuaufbau kommt aus
+  # der Ruecksicherung (docs/runbooks/fresh-cluster-rebuild.md).
+  # OIDC client seed Job (T001087, F105) — gleicht die Prod-Clients ab, Modus probe|schreiben
   - pocket-id-client-seed.yaml
   # RBAC for the seed Job to write generated secrets back into
   # workspace-secrets on client creation (T001435)
