@@ -158,10 +158,24 @@ jobs:
             --output json)"
           digest="$(printf '%s' "$OUT" | python3 -c 'import json,sys; print(json.load(sys.stdin)["digest"])')"
           flux tag artifact "oci://${ARTIFACT}:${base}" --tag "sha-${GITHUB_SHA}"
+          # F101 (15.12.2026): Sigstore/Rekor lehnt gelegentlich ab. Ohne Signatur nimmt Flux
+          # das Artefakt (richtigerweise) nicht, der alte Stand lief still weiter. Darum bis zu
+          # 3 Versuche; danach endet der Lauf rot.
+          for versuch in 1 2 3; do
+            if cosign sign --yes "${ARTIFACT}@${digest}"; then break; fi
+            if [[ "$versuch" == 3 ]]; then
+              echo "::error::Signieren nach 3 Versuchen gescheitert, Flux uebernimmt diesen Stand nicht." >&2
+              exit 1
+            fi
+            echo "Signieren gescheitert (Versuch $versuch), neuer Versuch in $((versuch * 30)) s."
+            sleep $((versuch * 30))
+          done
+          # Das img-Tag erst nach erfolgreicher Signatur setzen: Es ist das Merkmal, an dem der
+          # 20-Minuten-Lauf "schon erledigt" erkennt. Scheitert das Signieren, holt der naechste
+          # Lauf es so von selbst nach.
           if [[ "$base" == "latest" ]]; then
             flux tag artifact "oci://${ARTIFACT}:latest" --tag "${{ steps.digests.outputs.tag }}"
           fi
-          cosign sign --yes "${ARTIFACT}@${digest}"
 
       - name: Ping Flux receiver (immediate reconcile)
         # Nur fuer main (nur dieses Artefakt liest Flux). Ohne Repo-Secret
