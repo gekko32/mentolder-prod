@@ -98,10 +98,11 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           env:
-            # F105 Stufe 2/3: nur lesen. Umschalten auf "schreiben" erst nach
-            # geprueftem Probebericht und frischer Sicherung (Stufe 4).
+            # F105 Stufe 4 (15.12.2026): "schreiben" nach geprueftem
+            # Probebericht (12x unveraendert) und frischer Sicherung.
+            # Zurueck auf "probe" = Job liest nur noch.
             - name: POCKET_ID_SEED_MODUS
-              value: "probe"
+              value: "schreiben"
             - name: POCKET_ID_FRONTEND_URL
               value: "${POCKET_ID_FRONTEND_URL}"
             - name: WEBSITE_NS
