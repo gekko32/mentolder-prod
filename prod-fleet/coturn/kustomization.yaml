@@ -9,3 +9,5 @@ resources:
   - deployment-coturn.yaml
   - deployment-janus.yaml
   - services.yaml
+  # F125: coturn neu starten, wenn tls-sync ein neues Zertifikat gebracht hat.
+  - zertifikat-neustart.yaml
