@@ -79,31 +79,13 @@ spec:
               memory: "64Mi"
       containers:
         - name: pocket-id
-          image: ghcr.io/pocket-id/pocket-id:v2.19.3@sha256:189e03bb73bb86d7108fe81cbe2237c408cff2176b14cd7a39cc12a2ee8b2762
+          image: ghcr.io/pocket-id/pocket-id:v3.1.0@sha256:89d9e93bd17d938421e803efa8b36053586718e261dcb4417be010abb823d958
           imagePullPolicy: IfNotPresent
-          # Retry wrapper (T002067): Pocket ID's Go binary only retries DB
-          # connection 3 times (~9s) before exiting. shared-db uses
-          # strategy: Recreate, which kills the old pod before the new one
-          # is ready — the window is longer than 9s, causing a crash loop.
-          # This wrapper retries up to 30 times (~90s) and handles SIGTERM
-          # so k8s can cleanly terminate the pod during rolling updates.
-          command:
-            - sh
-            - -c
-            - |
-              trap 'echo "SIGTERM received — exiting"; exit 0' TERM
-              for i in $(seq 1 30); do
-                /app/docker/entrypoint.sh /app/pocket-id &
-                pid=$!
-                wait $pid
-                rc=$?
-                if [ $rc -eq 0 ]; then exit 0; fi
-                if [ $rc -eq 143 ] || [ $rc -eq 130 ]; then exit 0; fi
-                echo "pocket-id exited ($rc), retrying in 3s (attempt $i/30)..."
-                sleep 3
-              done
-              echo "pocket-id failed after 30 attempts"
-              exit 1
+          # A33 (15.12.2026): v3 ist distroless (keine Shell, kein entrypoint.sh),
+          # der frühere sh-Wrapper (T002067) geht nicht mehr. Start mit dem
+          # Image-Standard. Auf die DB wartet der Init-Container wait-for-db;
+          # scheitert der Start trotzdem (DB-Fenster, Sperre der alten Instanz),
+          # startet Kubernetes neu (in der Probe 15.12.: 3 Neustarts, dann stabil).
           securityContext:
             allowPrivilegeEscalation: false
             runAsNonRoot: true
@@ -120,6 +102,16 @@ spec:
             # Kein täglicher Heartbeat (Version + Instanz-ID) an die Pocket-ID-Entwickler.
             - name: ANALYTICS_DISABLED
               value: "true"
+            # A33: übrige Verbindungen nach außen aus (Regel: nichts an Dritte).
+            # Versionsabfrage bei GitHub, FIDO-Metadaten, Passkey-Anbieternamen, Icon-CDN.
+            - name: VERSION_CHECK_DISABLED
+              value: "true"
+            - name: FIDO_MDS_URL
+              value: "disabled"
+            - name: FIDO_CMDS_URL
+              value: "disabled"
+            - name: ICON_LIBRARY_URL
+              value: "disabled"
             - name: POCKET_ID_DOMAIN
               valueFrom:
                 configMapKeyRef:
@@ -132,22 +124,9 @@ spec:
                   key: POCKET_ID_DB_PASSWORD
             - name: DB_CONNECTION_STRING
               value: "postgresql://pocket_id:$(POCKET_ID_DB_PASSWORD)@shared-db:5432/pocket_id?sslmode=disable"
-            # Magic-link email delivery (Pocket ID's only auth fallback)
-            - name: SMTP_HOST
-              value: "${SMTP_HOST}"
-            - name: SMTP_PORT
-              value: "${SMTP_PORT}"
-            - name: SMTP_TLS
-              value: "${POCKET_ID_SMTP_TLS}"
-            - name: SMTP_USER
-              value: "${SMTP_USER}"
-            - name: SMTP_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: workspace-secrets
-                  key: SMTP_PASSWORD
-            - name: SMTP_FROM
-              value: "${SMTP_FROM}"
+            # A33 (15.12.2026): Keine SMTP-Variablen. Ab Pocket ID v3 überschreiben
+            # gesetzte Variablen die Einstellung in der Oberfläche und sperren sie;
+            # gültig ist Geralds Einstellung dort (F79: mailbox.org, 587, StartTLS).
             # API key for the website's identity.ts caller — generated at
             # env:seal time and stored under workspace-secrets.POCKET_ID_API_KEY.
             - name: POCKET_ID_API_KEY
@@ -188,15 +167,21 @@ spec:
               memory: 64Mi
               cpu: "50m"
             limits:
-              memory: 128Mi
+              # A33: v3 lädt beim ersten Start ein Upgrade-Werkzeug; Luft lassen.
+              memory: 256Mi
               cpu: "200m"
           volumeMounts:
             - name: data
               mountPath: /app/data
+            # v3: Cache (GeoLite, Standard-Profilbilder, Upgrade-Werkzeug), keine Sicherung nötig.
+            - name: cache
+              mountPath: /app/cache
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: pocket-id-data
+        - name: cache
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
