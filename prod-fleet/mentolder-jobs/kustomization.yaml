@@ -1,0 +1,17 @@
+# F105 (15.12.2026): Einmal-Jobs fuer mentolder, getrennt vom Hauptpaket.
+#
+# prod-fleet/mentolder loescht alle Jobs aus seinem Paket (T002207), damit ein
+# haengender oder fehlerhafter Job nie den Health-Check des ganzen Workspaces
+# blockiert. Die Jobs laufen stattdessen hier, ueber die eigene
+# Flux-Kustomization "mentolder-jobs" (flux/clusters/fleet/ks-prod.yaml,
+# force: true, wait: false).
+#
+# Rechte der Jobs (ServiceAccount, Rollen) bleiben im Paket "mentolder"
+# (k3d/pocket-id-client-seed-rbac.yaml usw.), weil sie keine Jobs sind.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: workspace
+resources:
+  # Gleicht die OIDC-Clients in Pocket ID ab. Modus steht im Job
+  # (POCKET_ID_SEED_MODUS: probe = nur Bericht, schreiben = setzen).
+  - ../../k3d/pocket-id-client-seed.yaml

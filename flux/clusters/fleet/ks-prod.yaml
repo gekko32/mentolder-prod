@@ -121,3 +121,28 @@ spec:
   path: ./website-mentolder
   prune: true
   wait: true
+---
+# F105 (15.12.2026): Einmal-Jobs fuer mentolder (prod-fleet/mentolder-jobs).
+# T002207: Jobs leben getrennt vom Hauptpaket, damit ein haengender Job nie
+# dessen Health-Check blockiert. force: Job.spec.template ist unveraenderlich,
+# geaenderte Jobs werden ersetzt (und laufen dann neu). wait: false: Flux
+# wartet nicht auf das Ende des Jobs. Ein fertiger, unveraenderter Job laeuft
+# nicht erneut.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mentolder-jobs
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 2m
+  timeout: 5m
+  dependsOn:
+    - name: mentolder-prod
+  sourceRef:
+    kind: OCIRepository
+    name: mentolder-manifests
+  path: ./mentolder-jobs
+  prune: true
+  force: true
+  wait: false
