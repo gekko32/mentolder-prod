@@ -1,0 +1,140 @@
+# F125 (16.12.2026): coturn liest --cert/--pkey nur beim Start. tls-sync
+# (workspace, 03:17) kopiert das Wildcard-Zertifikat nach coturn, der laufende
+# Pod liefert aber das alte aus, bis er neu startet.
+#
+# Dieser Job laeuft danach (03:47) und vergleicht den Fingerabdruck von
+# coturn/${TLS_SECRET_NAME} mit dem zuletzt gesehenen (ConfigMap
+# coturn-tls-stand, legt der Job selbst an, Flux verwaltet sie nicht).
+# Nur bei einer Aenderung loescht er den coturn-Pod; das Deployment legt ihn
+# neu an (Recreate, wenige Sekunden ohne TURN, nachts).
+#
+# Bewusst Pod loeschen statt "kubectl rollout restart": Flux entfernt die
+# restartedAt-Markierung am Deployment wieder und startet dabei ein zweites
+# Mal neu (beobachtet 15.12.2026, 22:50 -> 22:59).
+#
+# Erster Lauf ohne ConfigMap: Fingerabdruck nur merken, kein Neustart (der
+# laufende Pod hat das aktuelle Zertifikat, gemessen 16.12.).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: coturn-zertifikat-neustart
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: coturn-zertifikat-neustart
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["${TLS_SECRET_NAME}"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["coturn-tls-stand"]
+    verbs: ["get", "patch"]
+  # create laesst sich nicht auf einen Namen begrenzen.
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["deletecollection"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: coturn-zertifikat-neustart
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: coturn-zertifikat-neustart
+subjects:
+  - kind: ServiceAccount
+    name: coturn-zertifikat-neustart
+    namespace: coturn
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: coturn-zertifikat-neustart
+spec:
+  schedule: "47 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: coturn-zertifikat-neustart
+          automountServiceAccountToken: true
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: pruefen
+              image: curlimages/curl:8.22.0@sha256:58adaa4e8dca9c988bae2aba4ab3434a0bb2da16bbe3f92dec39ec7785166777
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+                  CA=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                  API=https://kubernetes.default.svc/api/v1/namespaces/coturn
+                  k() { curl -sf --cacert "$CA" -H "Authorization: Bearer $TOKEN" "$@"; }
+
+                  CRT=$(k "$API/secrets/${TLS_SECRET_NAME}" | tr -d '\n' \
+                    | grep -o '"tls\.crt": *"[^"]*"' | grep -o '"[^"]*"$' | tr -d '"')
+                  [ -n "$CRT" ] || { echo "Fehler: coturn/${TLS_SECRET_NAME} ohne tls.crt"; exit 1; }
+                  if command -v sha256sum >/dev/null; then
+                    NEU=$(printf '%s' "$CRT" | sha256sum | cut -c1-16)
+                  else
+                    NEU=$(printf '%s' "$CRT" | cksum | cut -d' ' -f1)
+                  fi
+
+                  STATUS=$(curl -s -o /tmp/stand.json -w '%{http_code}' --cacert "$CA" \
+                    -H "Authorization: Bearer $TOKEN" "$API/configmaps/coturn-tls-stand")
+                  if [ "$STATUS" = "404" ]; then
+                    k -X POST -H 'Content-Type: application/json' "$API/configmaps" \
+                      -d "{\"apiVersion\":\"v1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"coturn-tls-stand\"},\"data\":{\"sha\":\"$NEU\"}}" >/dev/null
+                    echo "erster Lauf: Fingerabdruck $NEU gemerkt, kein Neustart"
+                    exit 0
+                  fi
+                  [ "$STATUS" = "200" ] || { echo "Fehler: ConfigMap lesen ergab $STATUS"; exit 1; }
+                  ALT=$(tr -d '\n' </tmp/stand.json | grep -o '"sha": *"[^"]*"' | grep -o '"[^"]*"$' | tr -d '"' || true)
+
+                  if [ "$ALT" = "$NEU" ]; then
+                    echo "Zertifikat unveraendert ($NEU), kein Neustart"
+                    exit 0
+                  fi
+
+                  echo "Zertifikat geaendert ($ALT -> $NEU), starte coturn neu"
+                  k -X DELETE "$API/pods?labelSelector=app%3Dcoturn" >/dev/null
+                  k -X PATCH -H 'Content-Type: application/merge-patch+json' \
+                    "$API/configmaps/coturn-tls-stand" -d "{\"data\":{\"sha\":\"$NEU\"}}" >/dev/null
+                  echo "coturn-Pod geloescht, Fingerabdruck $NEU gemerkt"
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+              resources:
+                requests:
+                  memory: 16Mi
+                  cpu: 10m
+                limits:
+                  memory: 32Mi
+                  cpu: 50m
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 1Mi
