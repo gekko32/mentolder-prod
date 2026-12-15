@@ -41,7 +41,6 @@ resources:
   - pvc-backup-rbac.yaml
   - backup-config.yaml
   - notify-unread-cronjob.yaml
-  - cronjob-scheduled-publish.yaml
   - error-log-retention-cronjob.yaml
   # llm-proxy-log-retention-cronjob.yaml retiriert 2026-10-14 (tickets.llm_proxy_request_log dropped).
   - appointment-reminders-cronjob.yaml
