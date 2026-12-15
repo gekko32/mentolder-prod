@@ -58,8 +58,10 @@ spec:
                 secretKeyRef:
                   name: workspace-secrets
                   key: NEXTCLOUD_DB_PASSWORD
+            # F110 (15.12.2026): direkt über den Service, nicht über Traefik. Die Website weist
+            # save-transcript ab, sobald die Anfrage über Traefik kam (X-Forwarded-For).
             - name: WEBSITE_URL
-              value: "https://web.${PROD_DOMAIN}"
+              value: "http://website.website.svc.cluster.local"
             - name: TRANSCRIBER_BOT_PASSWORD
               valueFrom:
                 secretKeyRef:
