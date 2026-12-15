@@ -117,6 +117,9 @@ spec:
               value: "${POCKET_ID_FRONTEND_URL}"
             - name: TRUST_PROXY
               value: "true"
+            # Kein täglicher Heartbeat (Version + Instanz-ID) an die Pocket-ID-Entwickler.
+            - name: ANALYTICS_DISABLED
+              value: "true"
             - name: POCKET_ID_DOMAIN
               valueFrom:
                 configMapKeyRef:
