@@ -285,6 +285,33 @@ spec:
                                 fi
                                 echo "Filen upload done"
 
+                                # -- Upload pruefen [F108] --
+                                # Die CLI 0.0.39 meldet auch dann Erfolg, wenn Dateien nicht ankommen
+                                # (volles Konto, 13.-15.12.2026: nextcloud-files fehlte trotz "upload done").
+                                # Darum jede lokale Datei in Filen nach Name und Groesse suchen
+                                # (Filen zeigt gerundet: 0,1 % plus 1 KiB Spielraum).
+                                VERIFY_FAILED=0
+                                if timeout 120 filen --skip-update --no-autocomplete \
+                                     ls -l "\$${UPLOAD_PATH}/\$${STAMP}" > /tmp/remote-files.txt 2>/dev/null; then
+                                  for F in /backups/\$${STAMP}/*; do
+                                    [ -f "\$${F}" ] || continue
+                                    N=\$$(basename "\$${F}")
+                                    B=\$$(stat -c %s "\$${F}")
+                                    if awk -v n="\$${N}" -v b="\$${B}" '\$$NF == n { f = (\$$2 == "GiB") ? 1073741824 : (\$$2 == "MiB") ? 1048576 : (\$$2 == "KiB") ? 1024 : 1; d = \$$1 * f - b; if (d < 0) d = -d; if (d <= b * 0.001 + 1024) ok = 1 } END { exit !ok }' /tmp/remote-files.txt; then
+                                      echo "  verified in Filen: \$${N}"
+                                    else
+                                      echo "ERROR: \$${N} fehlt in Filen oder Groesse weicht ab"
+                                      VERIFY_FAILED=1
+                                    fi
+                                  done
+                                else
+                                  echo "ERROR: could not list \$${UPLOAD_PATH}/\$${STAMP} for verification"
+                                  VERIFY_FAILED=1
+                                fi
+                                # Unvollstaendig = Failed Job + Warn-Mail. Alte Generationen bleiben dann
+                                # stehen (Retention laeuft erst nach erfolgreicher Pruefung).
+                                [ "\$${VERIFY_FAILED}" -eq 0 ] || { echo "ERROR: Filen-Upload von \$${STAMP} unvollstaendig, lokale Sicherung ist intakt."; exit 1; }
+
                                 # ── Remote retention [T013300] ──────────────
                                 # Remote Generationen wachsen um ~154 MiB/Tag; ohne Prune ist
                                 # der Filen-Account (10 GiB Free Tier) in ~2 Monaten voll
@@ -298,7 +325,7 @@ spec:
                                 # Papierkorb das Konto. ACHTUNG: In diesem Block keine
                                 # Backticks, auch nicht in Kommentaren – die äußere Shell
                                 # wertet sie aus (F57, Ausfall 18.11.2026).
-                                RETENTION=\$${FILEN_REMOTE_RETENTION:-14}
+                                RETENTION=\$${FILEN_REMOTE_RETENTION:-7}
                                 PRUNE_FAILED=0
                                 echo "Remote retention: listing \$${UPLOAD_PATH} ..."
                                 if timeout 120 filen --skip-update --no-autocomplete \
