@@ -64,6 +64,20 @@ patches:
       - op: replace
         path: /spec/schedule
         value: "17 3 * * *"
+  # F123 (15.12.2026): Wildcard-Zertifikat mit ECDSA P-384 statt RSA-2048.
+  # RSA unter 3072 Bit gilt als auszusortieren, Let's Encrypt raet zu P-384
+  # (heise "Schilde hoch", Dez. 2026). Der Schluesselaustausch ist schon
+  # X25519MLKEM768 (Traefik). cert-manager stellt neu aus, sobald der Schluessel
+  # nicht mehr zur Spezifikation passt; rotationPolicy Always = jede
+  # Verlaengerung bekommt einen neuen Schluessel.
+  - target: { group: cert-manager.io, version: v1, kind: Certificate, name: workspace-wildcard }
+    patch: |-
+      - op: add
+        path: /spec/privateKey
+        value:
+          algorithm: ECDSA
+          size: 384
+          rotationPolicy: Always
   # T016544: bge-hosts-patch.yaml ist entfallen — die llm-gateway-IngressRoutes
   # werden per $patch:delete unten entfernt; ein Patch ohne Ziel wuerde den Build
   # fehlschlagen lassen.
