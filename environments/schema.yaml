@@ -713,15 +713,10 @@ secrets:
   #                          (k3d/backup-cronjob.yaml — `backup-config` CM)
   #      BRAND               (k3d/knowledge-ingest-cronjob.yaml — hardcoded
   #                           value: "mentolder" in the env: block)
-  # 4. Vaultwarden seed-job aliases (set inside the script from *_DOMAIN
-  #    pod env vars; the manifest is NOT envsubst-substituted, only
-  #    namespace-sed-rewritten in workspace:vaultwarden:seed):
-  #      KC, NC, WEB, DOCS, OFFICE
-  #                          (k3d/vaultwarden-seed-job.yaml lines 60-64)
-  #    Pocket ID client-seed script vars (k3d/pocket-id-client-seed.yaml):
-  #      SCHEME, SUFFIX
-  #                          (dynamically constructed from PROD_DOMAIN inside the
-  #                           workspace:deploy task; never reach envsubst)
+  # 4. Pocket ID client-seed script vars (k3d/pocket-id-client-seed.yaml):
+  #      scheme, suffix, modus (klein geschrieben, zur Laufzeit aus
+  #      POCKET_ID_FRONTEND_URL bzw. POCKET_ID_SEED_MODUS; erreichen envsubst nie).
+  #    (Der Vaultwarden-Seed-Job ist seit F105, 15.12.2026, entfernt.)
   #
   # 5. Taskfile-derived deploy-time variables (computed or pinned in the
   #    task body, passed directly to envsubst — not stored in environments/):
