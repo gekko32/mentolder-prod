@@ -6,7 +6,9 @@ metadata:
   labels:
     release: monitoring
 spec:
-  # Warn-Mails an mentolder@web.de (Gerald, 29.10.2026), Versand über info@mentolder.de (mailbox.org).
+  # Warn-Mails an info@mentolder.de (Gerald 16.12.2026, F131; vorher mentolder@web.de seit 29.10.),
+  # Versand über info@mentolder.de (mailbox.org). Betreff beginnt mit "[Server]", damit die
+  # Filterregel bei mailbox.org sie in den Ordner der NUC-Meldungen sortiert.
   # Nur warning/critical; Watchdog und InfoInhibitor (Dauersignale) gehen nirgends hin.
   route:
     groupBy: [alertname, namespace]
@@ -28,7 +30,7 @@ spec:
     - name: operator-email
       emailConfigs:
         - sendResolved: true
-          to: mentolder@web.de
+          to: info@mentolder.de
           from: info@mentolder.de
           smarthost: ${SMTP_HOST}:${SMTP_PORT}
           authUsername: info@mentolder.de
@@ -36,6 +38,12 @@ spec:
             name: alertmanager-smtp
             key: SMTP_PASSWORD
           requireTLS: true
+          headers:
+            - key: Subject
+              value: '[Server] {{ template "email.default.subject" . }}'
+          headers:
+            - key: Subject
+              value: '[Server] {{ template "email.default.subject" . }}'
 # Pushover-Routing bewusst entfernt [T014542]: PUSHOVER_USER/PUSHOVER_TOKEN waren
 # nie gesetzt (environments/*.yaml führen "" seit #1552), das SealedSecret
 # entschlüsselt zu leeren Werten — der Prometheus Operator verwirft deshalb die
