@@ -160,6 +160,12 @@ spec:
             - "track_io_timing=on"
             - "-c"
             - "idle_in_transaction_session_timeout=10min"
+            # F132 (16.12.2026): Mit dem PG18-Standard io_method=worker hingen
+            # nach dem Knoten-Neustart alle Anmeldungen ("authentication",
+            # epoll_wait, io worker untaetig) bis "too many clients"; Ausfall
+            # von Pocket ID, Vaultwarden, Nextcloud. sync liest direkt.
+            - "-c"
+            - "io_method=sync"
           env:
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
