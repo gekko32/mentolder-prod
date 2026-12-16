@@ -41,9 +41,6 @@ spec:
           headers:
             - key: Subject
               value: '[Server] {{ template "email.default.subject" . }}'
-          headers:
-            - key: Subject
-              value: '[Server] {{ template "email.default.subject" . }}'
 # Pushover-Routing bewusst entfernt [T014542]: PUSHOVER_USER/PUSHOVER_TOKEN waren
 # nie gesetzt (environments/*.yaml führen "" seit #1552), das SealedSecret
 # entschlüsselt zu leeren Werten — der Prometheus Operator verwirft deshalb die
