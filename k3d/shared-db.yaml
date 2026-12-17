@@ -160,12 +160,11 @@ spec:
             - "track_io_timing=on"
             - "-c"
             - "idle_in_transaction_session_timeout=10min"
-            # F132 (16.12.2026): Mit dem PG18-Standard io_method=worker hingen
-            # nach dem Knoten-Neustart alle Anmeldungen ("authentication",
-            # epoll_wait, io worker untaetig) bis "too many clients"; Ausfall
-            # von Pocket ID, Vaultwarden, Nextcloud. sync liest direkt.
-            - "-c"
-            - "io_method=sync"
+            # F132 (16.12.2026) stand hier als Notbehelf "io_method=sync": Mit dem
+            # PG18-Standard io_method=worker hingen nach dem Knoten-Neustart alle
+            # Anmeldungen. Ursache war F138 (17.12.): AppArmor blockierte Signale
+            # zwischen Prozessen im Container, die io worker wurden nie geweckt.
+            # Nach der AppArmor-Korrektur gilt wieder der Standard (worker).
           env:
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
