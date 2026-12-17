@@ -16,8 +16,9 @@ spec:
       X-XSS-Protection: "1; mode=block"
       Referrer-Policy: "strict-origin-when-cross-origin"
       Permissions-Policy: "camera=(self), microphone=(self), geolocation=(), payment=()"
-      # F135 Stufe 1 (17.12.2026): CSP zuerst nur melden (Report-Only), nichts wird blockiert.
+      # F135 Stufe 2 (17.12.2026): CSP wird erzwungen. Stufe 1 (Report-Only, #164) ohne Verstöße:
+      # 21 öffentliche Seiten, 33 Admin-Seiten, Klientenakte, Druckansicht, Portal (8 Bereiche).
       # Inline-Skripte/-Stile bleiben vorerst erlaubt (Astro/Svelte); begrenzt werden die Quellen.
-      # Bilder von https: erlaubt (Referenz-Logos, Admin-Kacheln). Nach Prüfung ohne Verstöße
-      # wird daraus Content-Security-Policy (Stufe 2), später Hashes statt 'unsafe-inline' (Stufe 3).
-      Content-Security-Policy-Report-Only: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://auth.mentolder.de; frame-ancestors 'self'"
+      # Bilder von https: erlaubt (Referenz-Logos, Admin-Kacheln). Später Hashes statt 'unsafe-inline' (Stufe 3).
+      # Rückweg: Header-Namen wieder auf Content-Security-Policy-Report-Only setzen.
+      Content-Security-Policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://auth.mentolder.de; frame-ancestors 'self'"
