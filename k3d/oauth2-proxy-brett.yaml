@@ -81,12 +81,6 @@ spec:
             - --insecure-oidc-allow-unverified-email=true
             - --oidc-extra-audience=brett
             - --scope=openid email profile
-            # F104 (17.12.2026, Erprobung an Brett): alle 5 min bei Pocket ID erneuern. Nach dem Abmelden
-            # scheitert das (Refresh-Token endet mit der Pocket-ID-Sitzung) und oauth2-proxy >= 7.15.2 loescht
-            # die Sitzung -> Anmeldung wird verlangt. Obergrenze 12 h statt Standard 7 Tage.
-            # Siehe technik/hetzner/SPEZ-F104-ABMELDEN-UEBERALL.md im Arbeitsrepo.
-            - --cookie-refresh=5m
-            - --cookie-expire=12h
             # T002068: allow unauthenticated access to data-free routes
             # (healthz for probes, three.min.js for canvas). Data APIs
             # (/api/state, /api/snapshots, /api/customers, /presets) stay
