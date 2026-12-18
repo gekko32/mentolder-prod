@@ -25,6 +25,10 @@ spec:
             - "--http-address=0.0.0.0:4180"
             - "--cookie-secure=true"
             - "--cookie-name=_oauth2_proxy_rustdesk_web"
+            # F104 (18.12.2026): Sitzung höchstens 8 h, alle 5 min bei Pocket ID nachfragen,
+            # damit Abmelden auf der Website auch hier wirkt (wie oauth2-proxy-brett, #169).
+            - "--cookie-expire=8h"
+            - "--cookie-refresh=5m"
             - "--pass-access-token=true"
             - "--pass-authorization-header=true"
             - "--set-xauthrequest=true"
