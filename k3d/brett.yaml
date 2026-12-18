@@ -63,6 +63,15 @@ spec:
                 secretKeyRef:
                   name: workspace-secrets
                   key: POCKET_ID_BRETT_SECRET
+            # F142 (18.12.2026): eingeschränkter Pocket-ID-Schlüssel (nur users:read),
+            # damit das Brett den Haken „Administrator" lesen kann. Fehlt er, gilt
+            # wie bisher die Namensliste (optional: Pod startet auch ohne).
+            - name: POCKET_ID_BRETT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: workspace-secrets
+                  key: POCKET_ID_BRETT_API_KEY
+                  optional: true
             - name: BRETT_PUBLIC_URL
               value: "https://brett.localhost"
             - name: WEBSITE_INTERNAL_URL
