@@ -900,6 +900,11 @@ secrets:
       - namespace: website
         secret: website-secrets
 
+  - name: POCKET_ID_BRETT_API_KEY
+    required: false
+    sealed: true
+    description: "F142: eingeschränkter Pocket-ID-API-Schlüssel nur mit users:read, für das Brett (Haken Administrator lesen). Entsteht nur in der Pocket-ID-Oberfläche; Eintragen mit technik/hetzner/brett-apikey-eintragen.ps1."
+
   - name: POCKET_ID_ENCRYPTION_KEY
     required: false
     sealed: true
