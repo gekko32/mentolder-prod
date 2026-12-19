@@ -23,6 +23,9 @@ spec:
             - "--profile-url=https://auth.${PROD_DOMAIN}/api/oidc/userinfo"
             - "--upstream=http://rustdesk-web-hbbr:21119/ws/relay"
             - "--http-address=0.0.0.0:4180"
+            # F167 (19.12.2026): kein Anfrage-Log (enthielt Mail-Adresse und Adressen samt ?code=).
+            # Muss hier stehen: dieser Patch ersetzt die ganze args-Liste aus k3d/.
+            - "--request-logging=false"
             - "--cookie-secure=true"
             - "--cookie-name=_oauth2_proxy_rustdesk_web"
             # F104 (18.12.2026): Sitzung höchstens 8 h, alle 5 min bei Pocket ID nachfragen,
