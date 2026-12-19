@@ -620,10 +620,20 @@ data:
       ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS signed_pdf BYTEA;
       ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
       -- Der Code setzt beim Widerruf status = 'revoked'; die alte Prüfregel kannte das nicht.
+      -- Nur ändern, solange 'revoked' fehlt: danach holt der Start keine Tabellensperre mehr.
       -- NOT VALID: gilt für neue Werte, prüft keine Altzeilen; so kann der Schritt nie an Daten scheitern.
-      ALTER TABLE document_assignments DROP CONSTRAINT IF EXISTS document_assignments_status_check;
-      ALTER TABLE document_assignments ADD CONSTRAINT document_assignments_status_check
-        CHECK (status IN ('pending', 'completed', 'expired', 'revoked')) NOT VALID;
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'document_assignments_status_check'
+            AND pg_get_constraintdef(oid) LIKE '%revoked%'
+        ) THEN
+          ALTER TABLE document_assignments DROP CONSTRAINT IF EXISTS document_assignments_status_check;
+          ALTER TABLE document_assignments ADD CONSTRAINT document_assignments_status_check
+            CHECK (status IN ('pending', 'completed', 'expired', 'revoked')) NOT VALID;
+        END IF;
+      END $$;
       CREATE TABLE IF NOT EXISTS signing_audit_log (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         assignment_id UUID NOT NULL REFERENCES document_assignments(id) ON DELETE CASCADE,
@@ -1524,10 +1534,20 @@ data:
       ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS signed_pdf BYTEA;
       ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
       -- Der Code setzt beim Widerruf status = 'revoked'; die alte Prüfregel kannte das nicht.
+      -- Nur ändern, solange 'revoked' fehlt: danach holt der Start keine Tabellensperre mehr.
       -- NOT VALID: gilt für neue Werte, prüft keine Altzeilen; so kann der Schritt nie an Daten scheitern.
-      ALTER TABLE document_assignments DROP CONSTRAINT IF EXISTS document_assignments_status_check;
-      ALTER TABLE document_assignments ADD CONSTRAINT document_assignments_status_check
-        CHECK (status IN ('pending', 'completed', 'expired', 'revoked')) NOT VALID;
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'document_assignments_status_check'
+            AND pg_get_constraintdef(oid) LIKE '%revoked%'
+        ) THEN
+          ALTER TABLE document_assignments DROP CONSTRAINT IF EXISTS document_assignments_status_check;
+          ALTER TABLE document_assignments ADD CONSTRAINT document_assignments_status_check
+            CHECK (status IN ('pending', 'completed', 'expired', 'revoked')) NOT VALID;
+        END IF;
+      END $$;
       CREATE TABLE IF NOT EXISTS signing_audit_log (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         assignment_id UUID NOT NULL REFERENCES document_assignments(id) ON DELETE CASCADE,
