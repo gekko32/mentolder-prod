@@ -612,6 +612,39 @@ data:
       ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS docuseal_template_id INTEGER;
       ALTER TABLE document_templates ADD COLUMN IF NOT EXISTS stand_date TEXT;
 
+      -- F181 (19.12.2026): Spalten und Prüftabelle für die Online-Unterschrift. Der Website-Code
+      -- erwartet sie seit der Ablösung von DocuSeal; sie standen nur im Datenmodell-Skript des
+      -- Altprojekts und fehlten hier. Ohne sie scheitern Zuweisen, Unterschreiben, PDF und Widerruf.
+      ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS signature_data JSONB;
+      ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS signed_html TEXT;
+      ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS signed_pdf BYTEA;
+      ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+      -- Der Code setzt beim Widerruf status = 'revoked'; die alte Prüfregel kannte das nicht.
+      -- Nur ändern, solange 'revoked' fehlt: danach holt der Start keine Tabellensperre mehr.
+      -- NOT VALID: gilt für neue Werte, prüft keine Altzeilen; so kann der Schritt nie an Daten scheitern.
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'document_assignments_status_check'
+            AND pg_get_constraintdef(oid) LIKE '%revoked%'
+        ) THEN
+          ALTER TABLE document_assignments DROP CONSTRAINT IF EXISTS document_assignments_status_check;
+          ALTER TABLE document_assignments ADD CONSTRAINT document_assignments_status_check
+            CHECK (status IN ('pending', 'completed', 'expired', 'revoked')) NOT VALID;
+        END IF;
+      END $$;
+      CREATE TABLE IF NOT EXISTS signing_audit_log (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        assignment_id UUID NOT NULL REFERENCES document_assignments(id) ON DELETE CASCADE,
+        event TEXT NOT NULL,
+        ip INET,
+        user_agent TEXT,
+        actor_id TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_signing_audit_log__assignment_id ON signing_audit_log(assignment_id);
+
       CREATE INDEX IF NOT EXISTS idx_doc_assignments_customer ON document_assignments(customer_id);
       CREATE INDEX IF NOT EXISTS idx_doc_assignments_status ON document_assignments(status);
 
@@ -1492,6 +1525,39 @@ data:
 
       ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS docuseal_template_id INTEGER;
       ALTER TABLE document_templates ADD COLUMN IF NOT EXISTS stand_date TEXT;
+
+      -- F181 (19.12.2026): Spalten und Prüftabelle für die Online-Unterschrift. Der Website-Code
+      -- erwartet sie seit der Ablösung von DocuSeal; sie standen nur im Datenmodell-Skript des
+      -- Altprojekts und fehlten hier. Ohne sie scheitern Zuweisen, Unterschreiben, PDF und Widerruf.
+      ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS signature_data JSONB;
+      ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS signed_html TEXT;
+      ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS signed_pdf BYTEA;
+      ALTER TABLE document_assignments ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+      -- Der Code setzt beim Widerruf status = 'revoked'; die alte Prüfregel kannte das nicht.
+      -- Nur ändern, solange 'revoked' fehlt: danach holt der Start keine Tabellensperre mehr.
+      -- NOT VALID: gilt für neue Werte, prüft keine Altzeilen; so kann der Schritt nie an Daten scheitern.
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'document_assignments_status_check'
+            AND pg_get_constraintdef(oid) LIKE '%revoked%'
+        ) THEN
+          ALTER TABLE document_assignments DROP CONSTRAINT IF EXISTS document_assignments_status_check;
+          ALTER TABLE document_assignments ADD CONSTRAINT document_assignments_status_check
+            CHECK (status IN ('pending', 'completed', 'expired', 'revoked')) NOT VALID;
+        END IF;
+      END $$;
+      CREATE TABLE IF NOT EXISTS signing_audit_log (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        assignment_id UUID NOT NULL REFERENCES document_assignments(id) ON DELETE CASCADE,
+        event TEXT NOT NULL,
+        ip INET,
+        user_agent TEXT,
+        actor_id TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_signing_audit_log__assignment_id ON signing_audit_log(assignment_id);
 
       CREATE INDEX IF NOT EXISTS idx_doc_assignments_customer ON document_assignments(customer_id);
       CREATE INDEX IF NOT EXISTS idx_doc_assignments_status ON document_assignments(status);
