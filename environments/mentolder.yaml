@@ -65,7 +65,6 @@ env_vars:
   WEBSITE_SITE_URL: "https://web.mentolder.de"
   # CORS allowlist origin for a React SPA. Leer = keine fremde Herkunft
   # (react.mentolder.de entfernt 13.12.2026, A37).
-  REACT_APP_ORIGIN: ""
   # Pocket ID is now the auth provider on auth.mentolder.de
   POCKET_ID_FRONTEND_URL: "https://auth.mentolder.de"
   POCKET_ID_DOMAIN: "auth.mentolder.de"

@@ -230,6 +230,8 @@ spec:
             - "--profile-url=https://auth.${PROD_DOMAIN}/api/oidc/userinfo"
             - "--upstream=http://stirling-pdf:8080"
             - "--http-address=0.0.0.0:4180"
+            # F167 (19.12.2026): kein Anfrage-Log (enthielt Mail-Adresse und Adressen samt ?code=); Anmeldungen/Fehler weiter im Log.
+            - "--request-logging=false"
             - "--cookie-secure=true"
             - "--cookie-name=_oauth2_proxy_pdf"
             # F104 (18.12.2026): Sitzung höchstens 8 h, alle 5 min bei Pocket ID nachfragen,

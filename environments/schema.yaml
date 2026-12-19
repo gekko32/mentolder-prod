@@ -409,12 +409,6 @@ env_vars:
     required: true
     default_dev: "http://web.localhost"
 
-  # CORS allowlist origin for a React SPA calling the Astro website
-  # cross-origin. Optional; leer → CORS bleibt zu (Standard seit A37).
-  - name: REACT_APP_ORIGIN
-    required: false
-    default_dev: "http://react.localhost"
-
   # Arena WebSocket URL — last-man-standing game server (mentolder only).
   - name: ARENA_WS_URL
     required: false
