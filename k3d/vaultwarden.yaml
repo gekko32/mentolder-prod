@@ -129,6 +129,10 @@ spec:
               value: "true"
             - name: TZ
               value: Europe/Berlin
+            # 19.12.2026 (F172, Gerald: „erstmal dicht machen“): keine Symbole von den Seiten der gespeicherten Zugänge
+            # laden (der Server hätte jede dieser Seiten abgefragt).
+            - name: DISABLE_ICON_DOWNLOAD
+              value: "true"
           ports:
             - containerPort: 80
           volumeMounts:

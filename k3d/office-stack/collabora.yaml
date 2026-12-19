@@ -75,8 +75,10 @@ spec:
               value: "${COLLABORA_ALIASGROUP2}"
             - name: server_name
               value: "${COLLABORA_SERVER_NAME}"
+            # 19.12.2026 (F172, Gerald: „erstmal dicht machen“): fetch_update_check=0 und allow_update_popup=false,
+            # keine Versionsabfrage beim Hersteller (vorher alle 10 Stunden) und kein Update-Hinweis im Editor.
             - name: extra_params
-              value: "--o:ssl.enable=false --o:ssl.termination=${COLLABORA_SSL_TERMINATION}"
+              value: "--o:ssl.enable=false --o:ssl.termination=${COLLABORA_SSL_TERMINATION} --o:fetch_update_check=0 --o:allow_update_popup=false"
             - name: username
               value: admin
             - name: password

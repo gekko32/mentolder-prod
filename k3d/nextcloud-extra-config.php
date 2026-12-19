@@ -48,6 +48,19 @@ $CONFIG = [
     // weiter über die Anmeldung im Browser (Login Flow), die prüft diesen Schalter nicht.
     'auth_can_create_app_token' => false,
 
+    // 19.12.2026 (F172, Gerald: „erstmal dicht machen“): Nextcloud spricht nicht mehr von sich aus nach außen:
+    // keine Verbindungstests ins Internet, keine Update-Abfrage bei updates.nextcloud.com, kein App-Store
+    // (apps.nextcloud.com), kein Lookup-Server für Freigaben. Folge: Store-Apps (Talk, Kalender, …)
+    // bekommen keine Updates mehr, bis ein bewusstes Update-Fenster sie öffnet (AUFGABEN.md, F172/F173).
+    'has_internet_connection' => false,
+    'updatechecker'           => false,
+    'appstoreenabled'         => false,
+    'lookup_server'           => '',
+    // Keine Link-Vorschau: sonst ruft der Server jede in Talk/Text eingefügte fremde Adresse ab.
+    'reference_opengraph'     => false,
+    // Föderation (Freigaben an/von fremden Servern) und Apps wie weather_status/survey_client werden
+    // per occ abgeschaltet, ihr Zustand liegt in der Datenbank (Befehle im Änderungsprotokoll, F172).
+
     // Admin warnings
     'default_phone_region'     => 'DE',
     'maintenance_window_start' => 1,
