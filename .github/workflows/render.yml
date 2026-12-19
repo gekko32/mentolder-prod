@@ -6,6 +6,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  # P3 (19.12.2026): Render-Probe bei jedem PR (vorher von Hand). Rendert und prüft nur,
+  # lädt nichts hoch und signiert nichts (siehe "Push and sign"). Pflichtprüfung im Regelsatz für main.
+  pull_request:
+    branches: [main]
   # Zieht neue eigene Images nach: rendert nur, wenn die :latest-Digests aller eigenen Images
   # (siehe images.env) eine Kombination ergeben, zu der es noch kein Artefakt-Tag img-<hash> gibt.
   schedule:
@@ -140,7 +144,7 @@ jobs:
           fi
 
       - name: Push and sign OCI artifact
-        if: steps.digests.outputs.skip != 'true'
+        if: steps.digests.outputs.skip != 'true' && github.event_name != 'pull_request'
         id: push
         run: |
           set -euo pipefail
