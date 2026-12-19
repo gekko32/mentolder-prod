@@ -92,7 +92,6 @@ data:
   # itself was broken; that's fixed now in T002146/#3172)
   SITE_URL: "${WEBSITE_SITE_URL}"
   # CORS allowlist for a React SPA; empty → fail-closed (no React app)
-  REACT_APP_ORIGIN: "${REACT_APP_ORIGIN}"
   # Hinweise an den Admin (Kontakt, Buchung, Registrierung); ohne diese Zeile kam der Schalter nie an.
   EMAIL_NOTIFICATIONS_ENABLED: "${EMAIL_NOTIFICATIONS_ENABLED}"
 ---

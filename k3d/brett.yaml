@@ -74,13 +74,6 @@ spec:
                   optional: true
             - name: BRETT_PUBLIC_URL
               value: "https://brett.localhost"
-            - name: WEBSITE_INTERNAL_URL
-              value: "http://website.${WEBSITE_NAMESPACE}.svc.cluster.local:4321"
-            - name: INTERNAL_API_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: workspace-secrets
-                  key: INTERNAL_API_TOKEN
             - name: NODE_ENV
               value: "production"
             - name: BRETT_SESSION_SECRET

@@ -121,10 +121,13 @@ configMapGenerator:
   - name: nextcloud-extra-config
     files:
       - zz-extra.config.php=nextcloud-extra-config.php
+    # F175 (19.12.2026): Hash im Namen, damit jede Änderung Nextcloud neu startet (subPath-Dateien
+    # aktualisieren sich im laufenden Pod nicht).
+    options:
+      disableNameSuffixHash: false
 
 generatorOptions:
   disableNameSuffixHash: true
 
-# Hinweis: ConfigMaps aus dem Eltern-Verzeichnis (z. B. userinfo-proxy.conf,
-# adapter.ts) werden in deploy.sh per kubectl erstellt, da Kustomize keine
+# Hinweis: ConfigMaps aus dem Eltern-Verzeichnis (z. B. adapter.ts) werden in deploy.sh per kubectl erstellt, da Kustomize keine
 # Dateien außerhalb des Basis-Verzeichnisses referenzieren darf.
