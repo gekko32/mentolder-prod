@@ -161,7 +161,7 @@ spec:
             - name: OVERWRITECLIURL
               value: "http://files.localhost"
             # 15.11.2026 (F10): TRUSTED_PROXIES entfernt. Das Image liest die Variable nicht
-            # (kein reverse-proxy.config.php); die Proxy-Liste steht nur in nextcloud-extra-config.php.
+            # (kein reverse-proxy.config.php); die Proxy-Liste steht nur in nextcloud-extra-config/nextcloud-extra-config.php.
             # OIDC-Variablen für oidc.config.php (Pocket ID)
             - name: POCKET_ID_DOMAIN
               valueFrom:
