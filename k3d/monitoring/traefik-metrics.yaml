@@ -22,6 +22,10 @@ spec:
       - "--accesslog.fields.defaultmode=keep"
       - "--accesslog.fields.headers.defaultmode=drop"
       - "--accesslog.fields.headers.names.X-Request-ID=keep"
+      # 19.12.2026 (F166): Pfad samt Abfrageteil nicht mitschreiben. Er kann Zugangsschlüssel tragen
+      # (Terminanfrage /anfrage/<schlüssel>, Brett ?room=, Anmelde-Rückleitung ?code=). Traefik kann
+      # nur ganze Felder weglassen; Router/Dienst, Status, IP und X-Request-ID bleiben für die Zuordnung.
+      - "--accesslog.fields.names.RequestPath=drop"
       # 15.11.2026: keine Meldungen an traefik.io (Versionsprüfung war aktiv, Statistik schon aus).
       # Steht hier, weil der k3s-Chart (v41) den Schlüssel globalArguments stillschweigend übergeht.
       - "--global.checknewversion=false"
