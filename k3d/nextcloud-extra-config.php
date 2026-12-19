@@ -56,6 +56,10 @@ $CONFIG = [
     'updatechecker'           => false,
     'appstoreenabled'         => false,
     'lookup_server'           => '',
+    // Keine Link-Vorschau: sonst ruft der Server jede in Talk/Text eingefügte fremde Adresse ab.
+    'reference_opengraph'     => false,
+    // Föderation (Freigaben an/von fremden Servern) und Apps wie weather_status/survey_client werden
+    // per occ abgeschaltet, ihr Zustand liegt in der Datenbank (Befehle im Änderungsprotokoll, F172).
 
     // Admin warnings
     'default_phone_region'     => 'DE',
