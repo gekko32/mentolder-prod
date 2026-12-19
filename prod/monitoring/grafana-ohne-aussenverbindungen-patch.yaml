@@ -1,0 +1,31 @@
+# 19.12.2026 (F172, Gerald: „erstmal dicht machen“): Grafana meldet nichts mehr nach außen.
+# Vorher galten die Vorgaben: Nutzungsstatistik an stats.grafana.org, Update- und Plugin-Abfragen bei
+# grafana.com, Nachrichten-Feed, Profilbilder über Gravatar (Hash der Mail-Adresse), Plugin-Vorinstallation
+# aus dem Katalog beim Start. Öffnen nur nach bewusster Entscheidung (AUFGABEN.md, F172).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitoring-grafana
+  namespace: monitoring
+spec:
+  template:
+    spec:
+      containers:
+        - name: grafana
+          env:
+            - name: GF_ANALYTICS_REPORTING_ENABLED
+              value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+              value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES
+              value: "false"
+            - name: GF_ANALYTICS_FEEDBACK_LINKS_ENABLED
+              value: "false"
+            - name: GF_SECURITY_DISABLE_GRAVATAR
+              value: "true"
+            - name: GF_NEWS_NEWS_FEED_ENABLED
+              value: "false"
+            - name: GF_PLUGINS_PREINSTALL_DISABLED
+              value: "true"
+            - name: GF_PLUGINS_PLUGIN_ADMIN_ENABLED
+              value: "false"

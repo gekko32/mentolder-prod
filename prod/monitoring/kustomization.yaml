@@ -66,6 +66,7 @@ patches:
       $patch: delete
   - path: storage-class-patch.yaml
   - path: grafana-oidc-patch.yaml
+  - path: grafana-ohne-aussenverbindungen-patch.yaml
   - path: resource-limits-patch.yaml
   - path: slim-monitoring-patch.yaml
   # T016533: Chart-92.x-Grafana-Test-Hooks (helm.sh/hook=test) nie nach Prod —

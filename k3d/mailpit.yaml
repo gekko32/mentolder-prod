@@ -26,6 +26,10 @@ spec:
         - name: mailpit
           image: axllent/mailpit:v1.31.5@sha256:94f6b70c1436defae6799d9ac7ff0eeff9540465b842026d5cdb018f1c0234ea
           imagePullPolicy: Always
+          env:
+            # 19.12.2026 (F172, Gerald: „erstmal dicht machen“): keine Versionsabfrage bei GitHub.
+            - name: MP_DISABLE_VERSION_CHECK
+              value: "true"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
