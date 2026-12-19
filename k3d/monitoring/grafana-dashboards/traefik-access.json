@@ -16,13 +16,13 @@
     },
     {
       "id": 2,
-      "title": "Top 10 Slowest Endpoints",
+      "title": "Top 10 Slowest Routers",
       "type": "table",
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [{
-        "expr": "topk(10, sum by (RequestPath) (max_over_time({container=\"traefik\"} | json | unwrap RequestDurationMs [1h])))",
+        "expr": "topk(10, sum by (RouterName) (max_over_time({container=\"traefik\"} | json | unwrap RequestDurationMs [1h])))",
         "refId": "A",
-        "legendFormat": "{{RequestPath}}"
+        "legendFormat": "{{RouterName}}"
       }]
     },
     {
