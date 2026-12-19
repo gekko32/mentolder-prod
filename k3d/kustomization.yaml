@@ -11,6 +11,7 @@ resources:
   - website-schema.yaml
   # Kerndienste
   - nextcloud.yaml
+  - nextcloud-extra-config
   - nextcloud-redis.yaml
   # Nextcloud Talk HPB + Whiteboard
   # NB: coturn + janus (k3d/coturn-stack) and Collabora
@@ -118,13 +119,7 @@ configMapGenerator:
   - name: nextcloud-oidc-config
     files:
       - oidc.config.php=nextcloud-oidc-dev.php
-  - name: nextcloud-extra-config
-    files:
-      - zz-extra.config.php=nextcloud-extra-config.php
-    # F175 (19.12.2026): Hash im Namen, damit jede Änderung Nextcloud neu startet (subPath-Dateien
-    # aktualisieren sich im laufenden Pod nicht).
-    options:
-      disableNameSuffixHash: false
+  # nextcloud-extra-config steht in nextcloud-extra-config/ (F175: Name mit Hash, siehe dort)
 
 generatorOptions:
   disableNameSuffixHash: true

@@ -51,5 +51,3 @@ patches:
                 env:
                   - name: BRETT_PUBLIC_URL
                     value: "https://brett.mentolder.de"
-                  - name: WEBSITE_INTERNAL_URL
-                    value: "http://website.website.svc.cluster.local"

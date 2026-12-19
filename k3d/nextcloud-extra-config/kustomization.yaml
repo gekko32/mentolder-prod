@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# F175: Eigenes Verzeichnis, weil k3d/kustomization.yaml global disableNameSuffixHash: true setzt
+# und ein "false" pro Generator dagegen nicht ankommt (false ist der Standardwert).
+# Hier gibt es keine globale Abschaltung: Der Name bekommt einen Hash, jede Änderung an der Datei
+# ändert den Namen im Nextcloud-Deployment und startet Nextcloud neu. Die Datei ist per subPath
+# eingebunden und würde sich im laufenden Pod sonst nie aktualisieren.
+configMapGenerator:
+  - name: nextcloud-extra-config
+    files:
+      - zz-extra.config.php=nextcloud-extra-config.php
