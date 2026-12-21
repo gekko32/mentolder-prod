@@ -12,7 +12,8 @@ ohne Zwischenstufe live. Behandle jede Änderung als Produktionsänderung.
 1. **Nie direkt nach `main` pushen, nie selbst mergen.** Änderungen nur als Branch
    und Draft-PR mit ausgefüllter PR-Vorlage. Gemergt wird nur vom Betreiber.
 2. **Keine Secret-Werte** in Dateien, Commits, PR-Texten oder Logs. Secrets nur
-   verschlüsselt (SOPS) unter `secrets/`.
+   verschlüsselt (SOPS) unter `secrets/`. Vor jedem Commit muss
+   `grep -rL '^sops:' secrets --include='*.sops.yaml'` leer sein.
 3. **Eigene Images nicht überschreiben:** `ghcr.io/gekko32/{brett,website,fuehrungsfunk}`
    bauen ihre eigenen Repos. Keine Images aus fremden Registries übernehmen.
 4. **Datengebundene Werte nie neu erzeugen** (Datenbank-Passwörter, Nextcloud-
