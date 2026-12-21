@@ -1,7 +1,7 @@
 name: Erreichbarkeit
 # Prüft von außen (GitHub-Rechner, unabhängig von Cluster und NUC), ob die mentolder-Dienste
 # antworten und die Zertifikate noch lange genug gelten. Schlägt ein Lauf fehl, schickt GitHub
-# eine Mail an das Konto, das diese Datei zuletzt geändert hat (Actions-Benachrichtigung
+# eine Mail an das Konto, das die cron-Zeile zuletzt geändert hat (gekko32; Actions-Benachrichtigung
 # "nur fehlgeschlagene Läufe"). Kein Dienst Dritter, keine Geheimnisse, nur lesende Abrufe.
 # Eingeführt 21.12.2026 (Urlaub Gerald, NUC samt ntfy aus).
 on:
@@ -28,10 +28,10 @@ jobs:
           DIENSTE="
           web 200
           auth 200
-          files 302
+          files 30[1278]
           office 200
-          brett 302
-          pdf 302
+          brett 30[1278]
+          pdf 30[1278]
           vault 200
           abstimmen 200
           "
@@ -39,7 +39,7 @@ jobs:
             local fehler=0
             while read -r name erwartet; do
               [ -z "$name" ] && continue
-              code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$name.mentolder.de/" || echo 000)
+              code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$name.mentolder.de/" || true)
               if [[ "$code" =~ ^($erwartet)$ ]]; then echo "OK      $name ($code)"; else echo "FEHLER  $name: $code statt $erwartet"; fehler=1; fi
             done <<< "$DIENSTE"
             health=$(curl -s -m 20 https://web.mentolder.de/api/health || true)
@@ -56,7 +56,7 @@ jobs:
           zert_fehler=0
           while read -r name _; do
             [ -z "$name" ] && continue
-            ende=$(echo | openssl s_client -connect "$name.mentolder.de:443" -servername "$name.mentolder.de" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+            ende=$(echo | timeout 15 openssl s_client -connect "$name.mentolder.de:443" -servername "$name.mentolder.de" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
             if [ -z "$ende" ]; then echo "FEHLER  Zertifikat $name nicht lesbar"; zert_fehler=1; continue; fi
             tage=$(( ($(date -d "$ende" +%s) - $(date +%s)) / 86400 ))
             if [ "$tage" -lt 14 ]; then echo "FEHLER  Zertifikat $name läuft in $tage Tagen ab"; zert_fehler=1; else echo "OK      Zertifikat $name ($tage Tage)"; fi
