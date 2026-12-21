@@ -14,6 +14,10 @@ spec:
           env:
             - name: VECTOR_DB_ENABLED
               value: "0"
+            # F135 Stufe 3c: Astros strenge CSP (Skripte nur mit Prüfsumme) wird erzwungen statt nur gemeldet.
+            # Notschalter ohne Neubau: "melden" (nur melden) oder "aus" (Astro-CSP entfernen).
+            - name: CSP_STUFE3
+              value: "erzwingen"
             # E-Mail-Versand im Adminbereich (Website SPEZ-EMAIL-VERSAND, E1, 23.10.2026): Schlüssel,
             # mit dem die Website das SMTP-Passwort aus den Einstellungen verschlüsselt. optional:
             # ohne ihn startet die Website trotzdem und versendet über die Server-Einstellung.
